@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=isla
+Description=Isla: negro, blanco y el acento del wallpaper
+Author=gryy
+Type=sddm-theme
+Version=0.1
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=isla
+Theme-API=2.0
+QtVersion=6

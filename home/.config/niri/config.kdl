@@ -1,0 +1,240 @@
+// ===== Entrada =====
+input {
+    keyboard {
+        xkb {
+            layout "us"
+        }
+        numlock
+    }
+    mouse {
+        accel-profile "flat"
+    }
+
+    // Enfoca la ventana con solo pasar el mouse,
+    // sin mover la tira si la ventana está cortada en el borde
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+// ===== Monitores =====
+output "DP-1" {
+    mode "1920x1080@165.003"
+    position x=0 y=0
+    variable-refresh-rate on-demand=true
+}
+
+output "DP-2" {
+    mode "1920x1080@165.003"
+    position x=1920 y=0
+    variable-refresh-rate on-demand=true
+    focus-at-startup
+}
+
+// ===== Layout =====
+layout {
+    // 2 px entre ventanas; gaps + struts = 5 px al borde
+    gaps 2
+    struts {
+        left 3
+        right 3
+        top 3
+        bottom 3
+    }
+
+    center-focused-column "never"
+    default-column-width { proportion 0.5; }
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    // Monocromático; luego matugen pone el acento
+    focus-ring {
+        off
+    }
+    border {
+        off
+        width 1
+        active-color "#ffffffcc"
+        inactive-color "#ffffff1a"
+        urgent-color "#ffffff"
+    }
+
+    insert-hint {
+        off
+    }
+    shadow {
+        off
+    }
+}
+
+// Pide a las apps no dibujar sus propias barras de título
+prefer-no-csd
+
+// Cursor igual en niri y en las apps
+cursor {
+    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-size 24
+}
+
+// Apps Qt toman el tema de GTK
+environment {
+    QT_QPA_PLATFORMTHEME "gtk3"
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+screenshot-path "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
+
+// ===== Autoarranque =====
+spawn-at-startup "foot" "--server"
+spawn-at-startup "awww-daemon"
+
+// ===== Reglas de ventana =====
+// Esquinas rectas en todo
+window-rule {
+    geometry-corner-radius 0
+    clip-to-geometry true
+    draw-border-with-background false
+}
+
+// Blur detrás de foot (la transparencia la pone foot)
+window-rule {
+    match app-id="^foot$"
+    background-effect {
+        xray true
+        blur true
+    }
+}
+
+// VRR solo en juegos de Steam
+window-rule {
+    match app-id="^steam_app_"
+    variable-refresh-rate true
+}
+
+// ===== Animaciones =====
+// Un poco más vivas que el default, sin ser lentas
+animations {
+    workspace-switch {
+        spring damping-ratio=0.85 stiffness=900 epsilon=0.0001
+    }
+    window-open {
+        duration-ms 200
+        curve "ease-out-expo"
+    }
+    window-close {
+        duration-ms 160
+        curve "ease-out-quad"
+    }
+    horizontal-view-movement {
+        spring damping-ratio=0.85 stiffness=750 epsilon=0.0001
+    }
+    window-movement {
+        spring damping-ratio=0.85 stiffness=750 epsilon=0.0001
+    }
+    window-resize {
+        spring damping-ratio=0.9 stiffness=750 epsilon=0.0001
+    }
+}
+
+// ===== Atajos =====
+binds {
+    // --- Apps ---
+    Mod+Return { spawn "footclient"; }
+    Mod+B      { spawn "brave-origin"; }
+    Mod+Z      { spawn "zeditor"; }
+    Mod+E      { spawn "footclient" "-e" "yazi"; }
+    Mod+N { spawn "qs" "ipc" "call" "island" "toggle" "notifications"; }
+    Mod+Space { spawn "qs" "ipc" "call" "launcher" "toggle"; }
+    Mod+Alt+L hotkey-overlay-title="Bloquear" { spawn "loginctl" "lock-session"; }
+    // Mod+Space -> launcher en QS (después)
+
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Q repeat=false { close-window; }
+    Mod+O repeat=false { toggle-overview; }
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    // --- Moverse (HJKL + flechas) ---
+    // Al llegar al borde, saltan al otro monitor
+    Mod+H     { focus-column-or-monitor-left; }
+    Mod+L     { focus-column-or-monitor-right; }
+    Mod+J     { focus-window-down; }
+    Mod+K     { focus-window-up; }
+    Mod+Left  { focus-column-or-monitor-left; }
+    Mod+Right { focus-column-or-monitor-right; }
+    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-up; }
+
+    // --- Mover ventanas ---
+    Mod+Ctrl+H { move-column-left; }
+    Mod+Ctrl+L { move-column-right; }
+    Mod+Ctrl+J { move-window-down; }
+    Mod+Ctrl+K { move-window-up; }
+
+    // --- Monitores ---
+    Mod+Shift+Ctrl+H { move-column-to-monitor-left; }
+    Mod+Shift+Ctrl+L { move-column-to-monitor-right; }
+
+    // --- Columnas ---
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+W { toggle-column-tabbed-display; }
+    Mod+R { switch-preset-column-width; }
+    Mod+F { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+C { center-column; }
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+    Mod+V       { toggle-window-floating; }
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+
+    // --- Workspaces ---
+    Mod+U      { focus-workspace-down; }
+    Mod+I      { focus-workspace-up; }
+    Mod+Ctrl+U { move-column-to-workspace-down; }
+    Mod+Ctrl+I { move-column-to-workspace-up; }
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+Ctrl+1 { move-column-to-workspace 1; }
+    Mod+Ctrl+2 { move-column-to-workspace 2; }
+    Mod+Ctrl+3 { move-column-to-workspace 3; }
+    Mod+Ctrl+4 { move-column-to-workspace 4; }
+    Mod+Ctrl+5 { move-column-to-workspace 5; }
+
+    // --- Mouse ---
+    Mod+WheelScrollDown { focus-column-right; }
+    Mod+WheelScrollUp   { focus-column-left; }
+
+    // --- Capturas ---
+    Mod+Shift+S hotkey-overlay-title="Captura: área" { screenshot; }
+    Mod+Ctrl+S hotkey-overlay-title="Captura: pantalla" { screenshot-screen; }
+    Mod+Alt+S hotkey-overlay-title="Captura: ventana" { screenshot-window; }
+
+    // --- Volumen y multimedia ---
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05+" "-l" "1.0"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05-"; }
+    XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioPlay        allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioNext        allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPrev        allow-when-locked=true { spawn "playerctl" "previous"; }
+
+    // --- Sesión ---
+    Mod+Shift+E { spawn "qs" "ipc" "call" "island" "toggle" "session"; }
+    Ctrl+Alt+Delete { quit; }
+    Mod+Shift+P { power-off-monitors; }
+}
+
+spawn-at-startup "qs"
+
+// fondo del overview: segunda instancia de awww con el wallpaper con blur
+spawn-at-startup "awww-daemon" "--namespace" "backdrop"
+layer-rule {
+    match namespace="^awww-daemonbackdrop$"
+    place-within-backdrop true
+}

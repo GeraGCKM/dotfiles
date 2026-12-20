@@ -1,0 +1,19 @@
+#!/bin/sh
+# Uso: wall ~/Pictures/wallpapers/imagen.png
+#  1. pone el wallpaper (awww)
+#  2. deja una copia fija en ~/.local/state/wallpaper/current.jpg (la leen hyprlock y sddm-wall)
+#  3. guarda cuál es el actual (lo lee la isla)
+#  4. regenera los colores ANSI de foot (matugen) y los aplica en vivo
+set -e
+img="$(realpath "$1")"
+state="$HOME/.local/state"
+awww img --transition-type random --transition-fps 165 --transition-duration 1.2 "$img"
+mkdir -p "$state/wallpaper" "$state/quickshell"
+magick "$img[0]" -resize '1920x1080^' -gravity center -extent 1920x1080 \
+    -quality 92 "$state/wallpaper/current.tmp.jpg"
+mv -f "$state/wallpaper/current.tmp.jpg" "$state/wallpaper/current.jpg"
+printf '%s\n' "$img" > "$state/quickshell/wallpaper"
+matugen image "$img" -m dark --source-color-index 0 --contrast 1
+"$HOME/.local/bin/foot-colors" || true
+"$HOME/.local/bin/sddm-wall" || true    # fondo del login
+awww img -n backdrop --transition-type fade --transition-fps 165 /var/lib/sddm-isla/background.jpg 2>/dev/null || true    # fondo del overview de niri (con blur)

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Uso: sddm-wall             → fondo del login = wallpaper actual con blur (sin sudo)
+#      sddm-wall --instalar  → además instala/actualiza el tema en el sistema (pide sudo)
+# SDDM corre como el usuario "sddm" y no puede leer tu home: el fondo vive en
+# /var/lib/sddm-isla (tuyo, legible para todos) y el tema en /usr/share/sddm/themes/isla.
+set -eu
+src="$HOME/.local/state/wallpaper/current.jpg"
+dev="$HOME/.local/share/sddm-isla"
+sys="/usr/share/sddm/themes/isla"
+bg="/var/lib/sddm-isla"
+
+if [ -w "$bg" ] && [ -f "$src" ]; then
+    magick "$src" -resize '1920x1080^' -gravity center -extent 1920x1080 \
+        -blur 0x24 -quality 90 "$bg/background.tmp.jpg"
+    mv -f "$bg/background.tmp.jpg" "$bg/background.jpg"
+else
+    echo "sddm-wall: falta $bg (crearla una vez con sudo) o $src" >&2
+fi
+
+if [ "${1:-}" = "--instalar" ]; then
+    sudo sh -c 'mkdir -p "$1" && rm -f "$1/theme.conf.user" "$1/background.jpg" && cp -r "$2/." "$1/"' sh "$sys" "$dev"
+    echo "sddm-wall: tema instalado en $sys"
+fi

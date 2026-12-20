@@ -1,0 +1,22 @@
+#!/bin/sh
+# Uso: captura region|pantalla|ventana  (Hyprland; niri usa la suya)
+# Guarda en ~/Pictures/Screenshots (mismo nombre que niri) y copia al portapapeles.
+set -e
+dir="$HOME/Pictures/Screenshots"
+mkdir -p "$dir"
+file="$dir/$(date '+%Y-%m-%d_%H-%M-%S').png"
+
+case "${1:-}" in
+    region)
+        geo=$(slurp -b 00000066 -c ffffffff -s 00000000 -w 1) || exit 0   # Esc = cancelar
+        grim -g "$geo" "$file" ;;
+    pantalla)
+        out=$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')
+        grim -o "$out" "$file" ;;
+    ventana)
+        geo=$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
+        grim -g "$geo" "$file" ;;
+    *)
+        echo "uso: captura region|pantalla|ventana" >&2; exit 2 ;;
+esac
+wl-copy --type image/png < "$file"

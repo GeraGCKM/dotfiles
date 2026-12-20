@@ -1,0 +1,35 @@
+#!/bin/sh
+# Aplica ~/.config/foot/colors.ini a las terminales foot abiertas (secuencias OSC)
+# y guarda las secuencias para que zsh las aplique en terminales nuevas.
+set -eu
+ini="$HOME/.config/foot/colors.ini"
+out="$HOME/.local/state/foot/sequences"
+alpha="d9"   # 0.85 de foot.ini, en hex (0.85 * 255)
+
+mkdir -p "${out%/*}"
+awk -v alpha="$alpha" '
+    function hex(v) { sub(/^#/, "", v); return v }
+    function rgb(v) { v = hex(v); return "rgb:" substr(v,1,2) "/" substr(v,3,2) "/" substr(v,5,2) }
+    function rgba(v) { v = hex(v); return "rgba:" substr(v,1,2) "/" substr(v,3,2) "/" substr(v,5,2) "/" alpha }
+    function osc(s) { printf "\033]%s\033\\", s }
+    BEGIN { FS = "[ \t]*=[ \t]*" }
+    /^[ \t]*([#;[]|$)/ { next }
+    {
+        sub(/\r$/, ""); k = $1; v = $2
+        sub(/^[ \t]+/, "", k); sub(/[ \t]+$/, "", v)
+    }
+    k ~ /^regular[0-7]$/        { osc("4;" substr(k, 8) ";" rgb(v)) }
+    k ~ /^bright[0-7]$/         { osc("4;" (substr(k, 7) + 8) ";" rgb(v)) }
+    k == "foreground"           { osc("10;" rgb(v)) }
+    k == "background"           { osc("11;" rgba(v)) }
+    k == "cursor"               { if (split(v, c, /[ \t]+/) == 2) osc("12;" rgb(c[2])) }
+    k == "selection-background" { osc("17;" rgb(v)) }
+    k == "selection-foreground" { osc("19;" rgb(v)) }
+' "$ini" > "$out"
+
+# solo las terminales de foot (hijas del servidor o de un foot suelto)
+for pid in $(pgrep -x foot); do
+    for t in $(ps -o tty= --ppid "$pid"); do
+        [ -w "/dev/$t" ] && cat "$out" > "/dev/$t" || true
+    done
+done

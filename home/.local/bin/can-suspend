@@ -1,0 +1,4 @@
+#!/bin/sh
+# Sale con 0 si se puede suspender: no hay ninguna sesión SSH conectada.
+ss -Htn state established '( sport = :ssh )' | grep -q . && exit 1
+exit 0

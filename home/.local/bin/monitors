@@ -1,0 +1,15 @@
+#!/bin/sh
+# Uso: monitors on|off — enciende/apaga las pantallas en el compositor que esté corriendo.
+# Se decide con pgrep y no con variables de entorno: hypridle corre como servicio y su
+# entorno puede traer NIRI_SOCKET o HYPRLAND_INSTANCE_SIGNATURE de una sesión anterior.
+case "${1:-}" in on|off) ;; *) echo "uso: monitors on|off" >&2; exit 2 ;; esac
+
+if pgrep -x Hyprland >/dev/null; then
+    exec hyprctl --instance 0 dispatch "hl.dsp.dpms({ action = \"$1\" })"
+elif pgrep -x niri >/dev/null; then
+    NIRI_SOCKET=$(ls -t "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/niri.*.sock 2>/dev/null | head -1)
+    export NIRI_SOCKET
+    exec niri msg action "power-$1-monitors"
+fi
+echo "monitors: no hay compositor conocido corriendo" >&2
+exit 1
