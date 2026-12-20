@@ -54,6 +54,7 @@ foot
 fzf
 gamescope
 git
+github-cli
 glances
 goverlay
 grim

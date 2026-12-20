@@ -1,0 +1,30 @@
+#!/bin/sh
+# dots — mantiene ~/dotfiles al día.
+#   dots paquetes   regenera las listas de paquetes (lo llama el hook de pacman)
+#   dots guardar    paquetes + configs del sistema + commit + push (lo llama el timer diario)
+#   dots estado     qué cambió sin guardar
+set -eu
+D="$HOME/dotfiles"
+
+paquetes() {
+    pacman -Qqen > "$D/paquetes/repo.txt"    # instalados a mano, de repos
+    pacman -Qqem > "$D/paquetes/aur.txt"     # instalados a mano, del AUR
+}
+
+case "${1:-estado}" in
+    paquetes) paquetes ;;
+    guardar)
+        paquetes
+        cp /etc/sddm.conf.d/*.conf "$D/system/etc/sddm.conf.d/" 2>/dev/null || true
+        cp /etc/sddm/weston.ini "$D/system/etc/sddm/" 2>/dev/null || true
+        dconf dump /org/gnome/desktop/interface/ > "$D/system/gnome-interface.dconf" 2>/dev/null || true
+        git -C "$D" add -A
+        if git -C "$D" diff --cached --quiet; then echo "dots: nada que guardar"; exit 0; fi
+        git -C "$D" commit -qm "auto: $(date '+%Y-%m-%d %H:%M')"
+        if git -C "$D" remote | grep -q .; then
+            git -C "$D" push -q || echo "dots: commit hecho, pero no se pudo subir (sin internet o sin sesión de git)" >&2
+        fi
+        echo "dots: guardado" ;;
+    estado) paquetes; git -C "$D" status --short ;;
+    *) echo "uso: dots paquetes|guardar|estado" >&2; exit 2 ;;
+esac

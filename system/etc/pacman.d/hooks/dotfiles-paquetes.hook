@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Actualizando la lista de paquetes de ~/dotfiles...
+When = PostTransaction
+Exec = /usr/bin/runuser -u gryy -- /usr/bin/env HOME=/home/gryy /home/gryy/.local/bin/dots paquetes
