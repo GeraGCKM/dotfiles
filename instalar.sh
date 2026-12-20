@@ -52,6 +52,7 @@ disponibles=$(pacman -Slq | sort -u)
 ok=()
 while read -r p; do
     [ -n "$p" ] || continue
+    pacman -Qq "$p" >/dev/null 2>&1 && continue   # ya instalado: no reinstalar ni bajar versión
     if grep -qxF "$p" <<<"$disponibles"; then ok+=("$p"); else resolver "$p" "$D/paquetes/repo.txt" repo; fi
 done < "$D/paquetes/repo.txt"
 if [ ${#ok[@]} -gt 0 ] && ! sudo pacman -S --needed "${ok[@]}"; then
@@ -60,8 +61,10 @@ if [ ${#ok[@]} -gt 0 ] && ! sudo pacman -S --needed "${ok[@]}"; then
 fi
 
 paso "Paquetes del AUR"
+paru -Sua || aviso "No se pudieron actualizar los del AUR."
 while read -r p; do
     [ -n "$p" ] || continue
+    pacman -Qq "$p" >/dev/null 2>&1 && continue   # ya instalado: no reinstalar ni bajar versión
     if ! paru -Si --aur "$p" >/dev/null 2>&1; then resolver "$p" "$D/paquetes/aur.txt" aur; continue; fi
     paru -S --needed "$p" || saltados+=("$p (aur, falló al compilar)")
 done < "$D/paquetes/aur.txt"
