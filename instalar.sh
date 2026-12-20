@@ -72,7 +72,7 @@ done < "$D/paquetes/aur.txt"
 paso "Enlazando configs (lo que estorbe se respalda)"
 resp="$HOME/.dotfiles-respaldo-$(date +%Y%m%d-%H%M)"
 # carpetas que NO se enlazan completas (otros programas escriben en ellas)
-mkdir -p ~/.config/systemd/user ~/.local/bin ~/.local/share
+mkdir -p ~/.config/systemd/user ~/.local/bin ~/.local/share ~/.local/share/applications
 respaldar() {
     local rel=$1 dest="$HOME/$1"
     [ -e "$dest" ] || [ -L "$dest" ] || return 0

@@ -77,6 +77,8 @@ Singleton {
     }
 
     // ---------- lanzar ----------
+    // Cada app va en su propio scope de systemd (como el spawn de niri): así cerrar o
+    // reiniciar la isla nunca cierra las apps que abriste desde aquí.
     function launch(e) {
         if (!e) return
         const c = Object.assign({}, usage.counts)
@@ -84,13 +86,13 @@ Singleton {
         usage.counts = c
         usageFile.writeAdapter()
 
-        if (e.runInTerminal) {
-            Quickshell.execDetached({
-                command: ["footclient", "-e"].concat(Array.from(e.command)),
-                workingDirectory: e.workingDirectory
-            })
-        } else {
-            e.execute()
-        }
+        const cmd = Array.from(e.command)
+        if (cmd.length === 0) { e.execute(); return }
+        const full = e.runInTerminal ? ["footclient", "-e"].concat(cmd) : cmd
+        Quickshell.execDetached({
+            command: ["systemd-run", "--user", "--scope", "--quiet", "--collect",
+                      "--slice=app.slice", "--"].concat(full),
+            workingDirectory: e.workingDirectory
+        })
     }
 }
