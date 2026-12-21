@@ -238,3 +238,9 @@ layer-rule {
     match namespace="^awww-daemonbackdrop$"
     place-within-backdrop true
 }
+
+// Fortnite: VRR (el monitor sigue los FPS del juego cuando baja de 165)
+window-rule {
+    match app-id=r#"^fortniteclient-win64-shipping\.exe$"#
+    variable-refresh-rate true
+}

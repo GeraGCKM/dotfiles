@@ -139,6 +139,7 @@ pv
 python
 python-defusedxml
 python-packaging
+qpwgraph
 quickshell
 realtime-privileges
 rebuild-detector
