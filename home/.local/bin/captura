@@ -1,5 +1,6 @@
 #!/bin/sh
 # Uso: captura region|pantalla|ventana  (Hyprland; niri usa la suya)
+#      captura anotar                   (los dos: abre el área en satty)
 # Guarda en ~/Pictures/Screenshots (mismo nombre que niri) y copia al portapapeles.
 set -e
 dir="$HOME/Pictures/Screenshots"
@@ -16,7 +17,11 @@ case "${1:-}" in
     ventana)
         geo=$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
         grim -g "$geo" "$file" ;;
+    anotar)
+        geo=$(slurp -b 00000066 -c ffffffff -s 00000000 -w 1) || exit 0
+        grim -g "$geo" - | satty --filename - --output-filename "$file" --copy-command wl-copy
+        exit 0 ;;
     *)
-        echo "uso: captura region|pantalla|ventana" >&2; exit 2 ;;
+        echo "uso: captura region|pantalla|ventana|anotar" >&2; exit 2 ;;
 esac
 wl-copy --type image/png < "$file"

@@ -147,6 +147,7 @@ binds {
     Mod+B      { spawn "brave-origin"; }
     Mod+Z      { spawn "zeditor"; }
     Mod+E      { spawn "footclient" "-e" "yazi"; }
+    Mod+Alt+E hotkey-overlay-title="Archivos (Nautilus)" { spawn "nautilus" "--new-window"; }
     Mod+N { spawn "qs" "ipc" "call" "island" "toggle" "notifications"; }
     Mod+Space { spawn "qs" "ipc" "call" "launcher" "toggle"; }
     Mod+Alt+L hotkey-overlay-title="Bloquear" { spawn "loginctl" "lock-session"; }
@@ -213,6 +214,7 @@ binds {
 
     // --- Capturas ---
     Mod+Shift+S hotkey-overlay-title="Captura: área" { screenshot; }
+    Mod+Shift+A hotkey-overlay-title="Captura: anotar" { spawn-sh "~/.local/bin/captura anotar"; }
     Mod+Ctrl+S hotkey-overlay-title="Captura: pantalla" { screenshot-screen; }
     Mod+Alt+S hotkey-overlay-title="Captura: ventana" { screenshot-window; }
 

@@ -1,0 +1,4 @@
+# solo local: sin cuenta, sin sincronizar, sin buscar actualizaciones
+auto_sync = false
+update_check = false
+enter_accept = false   # Enter pone el comando en la línea; no lo ejecuta

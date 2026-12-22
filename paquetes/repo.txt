@@ -5,10 +5,12 @@ alsa-firmware
 alsa-plugins
 alsa-utils
 amd-ucode
+atuin
 awww
 base
 base-devel
 bash-completion
+bat
 bind
 brave-origin-bin
 btop
@@ -47,6 +49,7 @@ efitools
 epic-games-launcher-bin
 ethtool
 exfatprogs
+eza
 f2fs-tools
 fastfetch
 ffmpegthumbnailer
@@ -147,6 +150,7 @@ reflector
 ripgrep
 rsync
 s-nail
+satty
 sbctl
 sbsigntools
 sddm
@@ -186,7 +190,6 @@ wpa_supplicant
 xdg-desktop-portal-gnome
 xdg-desktop-portal-hyprland
 xdg-user-dirs
-xf86-video-amdgpu
 xfsprogs
 xl2tpd
 xwayland-satellite
