@@ -1,1 +1,3 @@
 bibata-cursor-theme-bin
+ttf-lythmono-nerd-font
+ttf-nordwand-mono
