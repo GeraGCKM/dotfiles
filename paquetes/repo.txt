@@ -12,6 +12,7 @@ base-devel
 bash-completion
 bat
 bind
+blender
 brave-origin-bin
 btop
 btrfs-assistant
@@ -68,6 +69,7 @@ gst-plugin-va
 gst-plugins-bad
 gst-plugins-ugly
 hdparm
+helium-browser-bin
 hwdetect
 hwinfo
 hypridle
