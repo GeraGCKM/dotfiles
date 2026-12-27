@@ -80,6 +80,7 @@ imagemagick
 inetutils
 iwd
 jfsutils
+krita
 less
 lib32-mangohud
 lib32-mesa
