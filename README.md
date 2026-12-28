@@ -27,8 +27,6 @@ Al terminar, reiniciar.
 
 No toca el firewall, los kernels, el cargador de arranque, Secure Boot ni snapper.
 
-Para que el respaldo diario suba a GitHub: `gh auth login && gh auth setup-git`.
-
 ## Wallpapers
 
 Viven en `wallpapers/`, y `~/Pictures/wallpapers` es un enlace a esa carpeta. El selector de la isla
@@ -41,7 +39,7 @@ Las imágenes no son mías: el crédito es de sus autores (ver `wallpapers/READM
 | Carpeta | Qué es |
 |---|---|
 | `home/` | configs, enlazadas en `~` con Stow (`.config/niri`, `hypr`, `quickshell`, `foot`, `matugen`, `fontconfig`, `zed`, `micro`, `.local/bin`, `.zshrc`, tema de SDDM) |
-| `system/` | archivos de `/etc` (SDDM, weston del login), plantilla del hook de pacman y ajustes de GTK |
+| `system/` | archivos de `/etc` (SDDM, weston del login) y ajustes de GTK |
 | `paquetes/` | listas de paquetes (repos y AUR); `excluir.txt` es lo que nunca se anota |
 | `wallpapers/` | fondos de pantalla |
 
@@ -49,8 +47,8 @@ Las imágenes no son mías: el crédito es de sus autores (ver `wallpapers/READM
 
 - `dots estado`: qué cambió.
 - `dots guardar`: actualiza las listas de paquetes, hace commit y sube.
-- Un hook de pacman actualiza las listas al instalar o quitar paquetes, y un timer de systemd
-  corre `dots guardar` una vez al día.
+- Nada se guarda ni se sube solo. Subir requiere una sesión de GitHub con acceso al repo:
+  `gh auth login && gh auth setup-git`.
 
 ## Si Quickshell falla
 

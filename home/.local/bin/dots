@@ -1,9 +1,9 @@
 #!/bin/sh
 # dots — mantiene ~/dotfiles al día.
-#   dots paquetes   regenera las listas de paquetes (lo llama el hook de pacman)
-#   dots guardar    paquetes + configs del sistema + commit + push (lo llama el timer diario)
+#   dots paquetes   regenera las listas de paquetes
+#   dots guardar    paquetes + configs del sistema + commit + push
 #   dots estado     qué cambió sin guardar
-# Lo llaman un hook y un timer: nunca debe preguntar nada.
+# Nada lo corre solo: se guarda y se sube únicamente al escribir "dots guardar".
 set -eu
 D="$HOME/dotfiles"
 PEND="$HOME/.local/state/dotfiles/pendientes"   # lo que instalar.sh no pudo instalar
@@ -86,6 +86,11 @@ case "${1:-estado}" in
         cp /etc/sddm/weston.ini "$D/system/etc/sddm/" 2>/dev/null || true
         gtk=$(dconf dump /org/gnome/desktop/interface/ 2>/dev/null || true)
         [ -z "$gtk" ] || printf '%s\n' "$gtk" > "$D/system/gnome-interface.dconf"
+        if [ -z "$(g config user.email || true)" ]; then   # firma de los commits: la de la sesión de gh
+            u=$(gh api user --jq '"\(.login) \(.id)+\(.login)@users.noreply.github.com"' 2>/dev/null) ||
+                { aviso "falta iniciar sesión: gh auth login && gh auth setup-git"; exit 1; }
+            g config user.name "${u%% *}"; g config user.email "${u#* }"
+        fi
         hubo=0
         g reset -q
         g add -A -- home system paquetes

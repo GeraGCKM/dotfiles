@@ -10,7 +10,6 @@ exec > >(tee -a "$LOG") 2>&1
 PEND="$HOME/.local/state/dotfiles/pendientes"   # lo que falta por instalar (lo lee dots)
 resp="$HOME/.dotfiles-respaldo-$(date +%Y%m%d-%H%M)"
 saltados=()
-renombrado=0
 
 paso()  { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 aviso() { printf '\033[33m!! %s\033[0m\n' "$*"; }
@@ -53,7 +52,6 @@ renombrar() {      # $1 viejo, $2 nuevo, $3 repo|aur
     local -n l=$3
     local i
     for i in "${!l[@]}"; do [ "${l[$i]}" = "$1" ] && l[i]=$2; done
-    renombrado=1
     guardar_pendientes
 }
 
@@ -80,8 +78,7 @@ resolver() {       # $1 nombre que no existe, $2 archivo de lista, $3 repo|aur
     done
 }
 
-# Las listas se leen antes de instalar (el hook de pacman las reescribe) y todo lo que
-# falta se anota ya como pendiente: si esto se corta, dots no lo borra de las listas.
+# Todo lo que falta se anota ya como pendiente: si esto se corta, dots no lo borra de las listas.
 mapfile -t repo < <(leer_lista repo)
 mapfile -t aur < <(leer_lista aur)
 guardar_pendientes
@@ -127,7 +124,7 @@ else curl -fsSL https://claude.ai/install.sh | bash || aviso "No se pudo instala
 
 paso "Enlazando configs (lo que estorbe se respalda)"
 # carpetas que NO se enlazan completas (otros programas escriben en ellas)
-mkdir -p ~/.config/systemd/user ~/.config/zed ~/.config/micro ~/.local/bin ~/.local/share/applications
+mkdir -p ~/.config/zed ~/.config/micro ~/.local/bin ~/.local/share/applications
 respaldar() {
     local rel=$1 dest="$HOME/$1"
     [ -e "$dest" ] || [ -L "$dest" ] || return 0
@@ -140,7 +137,7 @@ shopt -s dotglob nullglob
 for e in *; do case $e in .config|.local) ;; *) respaldar "$e" ;; esac; done
 for e in .config/* .local/bin/* .local/share/*; do
     case $e in
-        .config/systemd|.config/zed|.config/micro|.local/share/applications)   # archivo por archivo
+        .config/zed|.config/micro|.local/share/applications)   # archivo por archivo
             while IFS= read -r u; do respaldar "$u"; done < <(find "$e" ! -type d) ;;
         *) respaldar "$e" ;;
     esac
@@ -168,24 +165,14 @@ fi
 
 paso "Archivos del sistema"
 sudo cp -r "$D/system/etc/." /etc/
-sudo install -d /etc/pacman.d/hooks
-sed -e "s|@USUARIO@|$USER|g" -e "s|@HOME@|$HOME|g" "$D/system/dotfiles-paquetes.hook.plantilla" |
-    sudo tee /etc/pacman.d/hooks/dotfiles-paquetes.hook >/dev/null || aviso "No se instaló el hook de pacman."
 sudo install -d -o "$USER" -g "$(id -gn)" -m 755 /var/lib/sddm-isla
 cargar_gtk=(dconf load /org/gnome/desktop/interface/)
 [ -n "${WAYLAND_DISPLAY:-}" ] || cargar_gtk=(dbus-run-session -- "${cargar_gtk[@]}")   # desde la TTY no hay bus gráfico
 "${cargar_gtk[@]}" < "$D/system/gnome-interface.dconf" || aviso "No se cargaron los ajustes de GTK."
 
-# identidad de git (para que dots pueda hacer commit): la del historial de este repo
-for campo in name:%an email:%ae; do
-    [ -n "$(git -C "$D" config "user.${campo%:*}")" ] && continue
-    v=$(git -C "$D" log -1 --author='users\.noreply\.github\.com' --format="${campo#*:}")
-    [ -n "$v" ] && git config --global "user.${campo%:*}" "$v"
-done
-
 paso "Servicios"
 systemctl --user daemon-reload
-for u in hypridle.service hyprpolkitagent.service dots-guardar.timer; do
+for u in hypridle.service hyprpolkitagent.service; do
     systemctl --user enable "$u" || aviso "No se pudo activar $u"
 done
 sudo systemctl enable --force sddm.service || aviso "No se pudo activar sddm"
@@ -217,10 +204,6 @@ fi
 paso "Tema del login"
 "$HOME/.local/bin/sddm-wall" --instalar || aviso "Corre 'sddm-wall --instalar' después de elegir un fondo."
 
-if [ "$renombrado" = 1 ] && ! git -C "$D" diff --quiet -- paquetes; then
-    git -C "$D" commit -qm "paquetes: nombres corregidos al instalar" -- paquetes && echo "Listas corregidas guardadas en git."
-fi
-
 # ¿Quickshell se compiló con otra versión de Qt? (ver "Si Quickshell falla" en el README)
 qt=$(pacman -Q qt6-base 2>/dev/null | sed 's/^[^ ]* //; s/-.*//')
 if [ -n "$qt" ] && [ -x /usr/bin/quickshell ] && ! strings -a /usr/bin/quickshell | grep -xF -- "$qt" >/dev/null; then
@@ -233,7 +216,6 @@ if [ ${#saltados[@]} -gt 0 ]; then
     aviso "Quedaron pendientes:"; printf '   - %s\n' "${saltados[@]}"
     echo "Anotados en $PEND (se reintentan al volver a correr esto)."
 fi
-echo "Para que los respaldos suban a GitHub: gh auth login && gh auth setup-git"
 echo "Log completo: $LOG"
 read -rp "¿Reiniciar ahora? [s/N] " r </dev/tty || r=
 case $r in [sS]*) sudo systemctl reboot ;; esac
