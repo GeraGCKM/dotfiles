@@ -49,7 +49,6 @@ hl.config({
         focus_on_activate        = true,
     },
 
-    cursor    = { default_monitor = "DP-2" },
     layers    = { allow_new_top_layers_over_existing_fullscreen = true },
     ecosystem = { no_update_news = true, no_donation_nag = true },
 })

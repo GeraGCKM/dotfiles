@@ -37,15 +37,6 @@ Rectangle {
             if (screens[i].name === want) found = true
         console.log("isla: pantalla", JSON.stringify(Screen.name), "x", Screen.virtualX, "buscada", want, "encontrada", found)
         if (want !== "" && found) return Screen.name === want
-        // sin nombre (weston puede no darlo): por posición, según fallbackSide
-        const side = config.fallbackSide || "primary"
-        if ((side === "right" || side === "left") && screens.length > 0) {
-            let best = screens[0]
-            for (let i = 1; i < screens.length; i++)
-                if (side === "right" ? screens[i].virtualX > best.virtualX
-                                     : screens[i].virtualX < best.virtualX) best = screens[i]
-            return Screen.virtualX === best.virtualX
-        }
         return typeof primaryScreen === "undefined" ? true : primaryScreen
     }
     // también donde esté el teclado: nunca escribir a ciegas

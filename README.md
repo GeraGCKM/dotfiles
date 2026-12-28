@@ -102,6 +102,22 @@ Las imágenes no son mías: el crédito es de sus autores (ver `wallpapers/READM
 | `paquetes/` | listas de paquetes (repos y AUR); `excluir.txt` es lo que nunca se anota |
 | `wallpapers/` | fondos de pantalla y enlaces de los animados |
 
+## Si cambias de monitor
+
+El monitor principal es `DP-2` y el otro, `DP-1`. Cada programa tiene su propio lugar:
+
+| Archivo | Qué cambiar |
+|---|---|
+| `home/.config/quickshell/config/Config.qml` | `island.screen` |
+| `home/.config/niri/config.kdl` | los bloques `output` |
+| `home/.config/hypr/conf/monitores.lua` | `principal` y las líneas `hl.monitor` |
+| `home/.config/hypr/hyprlock.conf` | `$principal` (vacío = en todos) |
+| `home/.local/share/sddm-isla/theme.conf` | `screen`; se aplica con `sddm-wall --instalar` |
+| `system/etc/sddm/weston.ini` | los bloques `[output]`; se aplica con `sudo cp ~/dotfiles/system/etc/sddm/weston.ini /etc/sddm/` |
+
+Los dos últimos son los del login y piden contraseña. En una PC sin `DP-2`, `instalar.sh` deja vacío
+`/etc/sddm/weston.ini`, para que el login salga en el monitor que haya.
+
 ## Mantenerlo al día
 
 - `dots estado`: qué cambió.

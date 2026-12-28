@@ -189,6 +189,11 @@ mkdir -p "$HOME/Videos/wallpapers"   # los animados: fuera del repo (ver wallpap
 
 paso "Archivos del sistema"
 sudo cp -r "$D/system/etc/." /etc/
+# weston.ini apaga DP-1 y deja el login en DP-2: sin DP-2 dejaría el login en negro
+if ! cat /sys/class/drm/card*-DP-2/status 2>/dev/null | grep -qx connected; then
+    sudo truncate -s 0 /etc/sddm/weston.ini
+    aviso "No hay monitor DP-2: revisa la tabla de monitores del README."
+fi
 # es_MX solo para la fecha del bloqueo (hyprlock.conf); el sistema sigue en su idioma
 sudo sed -i 's/^#\(es_MX\.UTF-8 UTF-8\)/\1/' /etc/locale.gen && sudo locale-gen || aviso "No se pudo generar es_MX."
 sudo install -d -o "$USER" -g "$(id -gn)" -m 755 /var/lib/sddm-isla

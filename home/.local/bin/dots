@@ -83,7 +83,9 @@ case "${1:-estado}" in
             aviso "~/dotfiles tiene un conflicto o una operación a medias; arréglalo primero"; exit 1
         fi
         # /etc no se copia al repo: solo avisa si no coinciden
+        # (vacío = lo vació instalar.sh porque aquí no hay DP-2: copiarlo dejaría el login en negro)
         ( cd "$D/system" && find etc -type f ) | while IFS= read -r f; do
+            [ -e "/$f" ] && [ ! -s "/$f" ] && continue
             cmp -s "$D/system/$f" "/$f" || aviso "/$f no coincide con el repo (manda el repo: sudo cp)"
         done
         gtk=$(dconf dump /org/gnome/desktop/interface/ 2>/dev/null || true)
