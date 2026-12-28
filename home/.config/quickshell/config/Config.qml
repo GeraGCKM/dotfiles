@@ -117,8 +117,6 @@ Singleton {
         readonly property int spacing: 10
         readonly property int minWidth: 380             // para que quepan las pestañas
         readonly property int maxWidth: 1100            // ancho máximo de la tira
-        // apps (app-id) que pausan el fondo animado aunque no estén en pantalla completa
-        readonly property var pauseApps: [/^steam_app_/, /^gamescope$/, /^fortniteclient-win64-shipping\.exe$/]
         readonly property int pauseDelay: 1500          // ms de calma antes de pausar o reanudar
     }
 

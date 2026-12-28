@@ -4,14 +4,14 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
 
-// Pausa el fondo animado cuando nadie lo ve (algo en pantalla completa, un juego, sesión bloqueada,
+// Pausa el fondo animado cuando nadie lo ve (algo en pantalla completa, sesión bloqueada,
 // pantallas apagadas) y lo reanuda cuando ya no queda ningún motivo.
 // Las ventanas salen del protocolo de Wayland, así que sirve igual en niri y en Hyprland.
 Scope {
     id: root
 
     property var windows: ToplevelManager.toplevels.values
-    readonly property bool covered: windows.some(w => w.fullscreen || isGame(w.appId))
+    readonly property bool covered: windows.some(w => w.fullscreen)
     property bool locked: false      // avisa hypridle (lock_cmd); acaba cuando termina hyprlock
     property bool screensOff: false  // avisa ~/.local/bin/monitors
     readonly property bool animated: {
@@ -21,10 +21,6 @@ Scope {
 
     property string applied: ""     // última orden que funcionó: "pause", "resume" o "" (no se sabe)
     property int failures: 0
-
-    function isGame(appId) {
-        return Config.wallpapers.pauseApps.some(re => re.test(appId ?? ""))
-    }
 
     onCoveredChanged: check()
     onLockedChanged: checkNow()
@@ -72,7 +68,7 @@ Scope {
     }
 
     function check() { failures = 0; delay.restart() }
-    function checkNow() { failures = 0; delay.stop(); send() }   // bloquear puede ir seguido de suspender
+    function checkNow() { failures = 0; delay.stop(); send() }   // bloqueo y pantallas apagadas: sin espera
 
     // espera a que todo se calme: abrir y cerrar rápido manda una sola orden (o ninguna)
     Timer {
