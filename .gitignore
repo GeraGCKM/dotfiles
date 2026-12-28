@@ -1,3 +1,5 @@
 *.bak*
 *.tmp*
 instalar-*.log
+# generado por matugen al cambiar de wallpaper
+home/.config/foot/colors.ini

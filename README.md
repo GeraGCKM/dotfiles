@@ -27,6 +27,38 @@ Al terminar, reiniciar.
 
 No toca el firewall, los kernels, el cargador de arranque, Secure Boot ni snapper.
 
+## Atajos
+
+`Super` es la tecla de Windows. En niri, `Super+Shift+/` muestra la lista en pantalla.
+
+| Atajo | niri | Hyprland |
+|---|---|---|
+| `Super+Enter` | Terminal (foot) | Igual |
+| `Super+Espacio` | Launcher | Igual |
+| `Super+B` / `Z` / `E` | Helium / Zed / yazi | Igual |
+| `Super+Alt+E` | Nautilus | Igual |
+| `Super+N` | Notificaciones | Igual |
+| `Super+O` | Vista general | Reloj de la isla |
+| `Super+Q` | Cerrar ventana | Igual |
+| `Super+H/J/K/L` o flechas | Mover el foco | Igual |
+| `Super+Ctrl+H/J/K/L` | Mover la ventana o columna | Mover la ventana |
+| `Super+Shift+Ctrl+H/L` | Pasar al otro monitor | Igual |
+| `Super+[` / `]` | Meter o sacar la ventana de la columna | Intercambiar mitades / subir a la raíz |
+| `Super+R` | Cambiar el ancho de la columna | Cambiar la dirección de la división |
+| `Super+-` / `=` | Achicar / agrandar | Igual |
+| `Super+W` | Columna en pestañas | Grupo en pestañas |
+| `Super+C` | Centrar columna | Centrar ventana flotante |
+| `Super+F` / `Shift+F` | Maximizar / pantalla completa | Igual |
+| `Super+V` | Ventana flotante | Igual |
+| `Super+U` / `I` | Workspace siguiente / anterior | Igual |
+| `Super+1` a `5` | Ir al workspace (con `Ctrl`, mover ahí) | Igual |
+| `Super+Shift+S` | Captura de un área | Igual |
+| `Super+Ctrl+S` / `Alt+S` | Captura de pantalla / ventana | Igual |
+| `Super+Shift+A` | Captura para anotar (satty) | Igual |
+| `Super+Alt+L` | Bloquear | Igual |
+| `Super+Shift+E` | Menú de sesión | Igual |
+| `Super+Shift+P` | Apagar los monitores | Igual |
+
 ## Wallpapers
 
 Viven en `wallpapers/`, y `~/Pictures/wallpapers` es un enlace a esa carpeta. El selector de la isla
@@ -71,3 +103,7 @@ Es temporal: cuando los repos saquen una versión más nueva, `pacman -Syu` la r
 - Las configs son enlaces simbólicos: `sed -i` necesita `--follow-symlinks` para no romperlos.
 - `dots` no sube la config de Zed si contiene conexiones SSH.
 - No incluye cuentas, perfil del navegador ni llaves SSH.
+
+## Licencia
+
+[MIT](LICENSE) para las configs y los scripts. No cubre las imágenes de `wallpapers/`, que son de sus autores.

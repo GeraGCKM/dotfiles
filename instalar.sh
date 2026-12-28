@@ -186,7 +186,8 @@ paso "Fondo inicial"
 # sin compositor: deja current.jpg, el estado y los colores de foot para el primer inicio
 estado="$HOME/.local/state"
 img=$(cat "$estado/quickshell/wallpaper" 2>/dev/null)
-if [ ! -f "$img" ] || [ ! -f "$estado/wallpaper/current.jpg" ]; then
+colores="$HOME/.config/foot/colors.ini"   # lo genera matugen; no está en el repo
+if [ ! -f "$img" ] || [ ! -f "$estado/wallpaper/current.jpg" ] || [ ! -s "$colores" ]; then
     [ -f "$img" ] || img=$(find -H "$w" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \
         -o -iname '*.png' -o -iname '*.webp' \) | LC_ALL=C sort | head -1)
     if [ -f "$img" ]; then
@@ -200,6 +201,8 @@ if [ ! -f "$img" ] || [ ! -f "$estado/wallpaper/current.jpg" ]; then
         aviso "No hay wallpapers en ~/Pictures/wallpapers."
     fi
 fi
+
+[ -e "$colores" ] || touch "$colores"      # foot lo incluye: que exista aunque matugen falle
 
 paso "Tema del login"
 "$HOME/.local/bin/sddm-wall" --instalar || aviso "Corre 'sddm-wall --instalar' después de elegir un fondo."
