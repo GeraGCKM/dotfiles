@@ -1,0 +1,66 @@
+{
+  "outline_panel": {
+    "dock": "left"
+  },
+  "collaboration_panel": {
+    "dock": "left"
+  },
+  "agent": {
+    "dock": "right",
+    "favorite_models": [],
+    "model_parameters": []
+  },
+  "git_panel": {
+    "dock": "left"
+  },
+  "vim_mode": true,
+  "auto_install_extensions": { "catppuccin-blur": true, "html": true },
+  "session": {
+    "trust_all_worktrees": true
+  },
+
+  "theme": {
+    "mode": "dark",
+    "light": "Catppuccin Macchiato (Blur) [Light]",
+    "dark": "Catppuccin Espresso (Blur) [Light]"
+  },
+
+  "ui_font_size": 15,
+  "buffer_font_family": "Lilex Nerd Font",
+  "buffer_font_size": 16,
+  "buffer_font_features": { "calt": true },
+  "buffer_line_height": { "custom": 1.45 },
+  "terminal": {
+    "font_family": "Lilex Nerd Font",
+    "font_size": 14
+  },
+
+  "cursor_shape": "bar",
+  "cursor_blink": true,
+  "cursor_animation": { "enabled": true },
+  "experimental.theme_overrides": { "players": [{ "cursor": "#ffffff" }] },
+
+  "current_line_highlight": "line",
+  "rounded_selection": true,
+  "minimum_contrast_for_highlights": 60,
+  "show_whitespaces": "selection",
+  "colorize_brackets": true,
+  "vertical_scroll_margin": 4,
+  "scroll_sensitivity": 0.9,
+  "fast_scroll_sensitivity": 3.0,
+  "sticky_scroll": { "enabled": true },
+  "minimap": { "show": "never" },
+  "scrollbar": { "show": "auto", "diagnostics": "warning" },
+  "active_pane_modifiers": { "inactive_opacity": 0.95 },
+
+  "project_panel": {
+    "dock": "left",
+    "default_width": 238,
+    "entry_spacing": "standard"
+  },
+  "tabs": {
+    "file_icons": true,
+    "git_status": true,
+    "show_diagnostics": "errors"
+  }
+}

@@ -8,6 +8,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("foot --server")
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("qs")
+    hl.exec_cmd("~/.local/bin/wall --restaurar")   -- el fondo guardado
 end)
 
 ---------------

@@ -6,7 +6,7 @@
 -- envolverlos en una función que llama hl.dispatch funciona siempre.
 local function d(dsp) return function() hl.dispatch(dsp) end end
 local function run(cmd) return d(hl.dsp.exec_cmd(cmd)) end
-local function lm(msg) return d(hl.dsp.layout(msg)) end      -- mensajes del layout scrolling
+local function lm(msg) return d(hl.dsp.layout(msg)) end      -- mensajes del layout dwindle
 
 local mod = "SUPER"
 local function key(k) return mod .. " + " .. k end
@@ -17,7 +17,7 @@ local function key(k) return mod .. " + " .. k end
 
 -- --- Apps ---
 hl.bind(key("Return"),     run("footclient"))
-hl.bind(key("B"),          run("brave-origin"))
+hl.bind(key("B"),          run("helium-browser"))
 hl.bind(key("Z"),          run("zeditor"))
 hl.bind(key("E"),          run("footclient -e yazi"))
 hl.bind(key("ALT + E"),    run("nautilus --new-window"))
@@ -38,9 +38,9 @@ hl.bind(key("right"), d(hl.dsp.focus({ direction = "right" })))
 hl.bind(key("down"),  d(hl.dsp.focus({ direction = "down" })))
 hl.bind(key("up"),    d(hl.dsp.focus({ direction = "up" })))
 
--- --- Mover ventanas / columnas ---
-hl.bind(key("CTRL + H"), lm("swapcol l"))
-hl.bind(key("CTRL + L"), lm("swapcol r"))
+-- --- Mover ventanas ---
+hl.bind(key("CTRL + H"), d(hl.dsp.window.move({ direction = "left" })))
+hl.bind(key("CTRL + L"), d(hl.dsp.window.move({ direction = "right" })))
 hl.bind(key("CTRL + J"), d(hl.dsp.window.move({ direction = "down" })))
 hl.bind(key("CTRL + K"), d(hl.dsp.window.move({ direction = "up" })))
 
@@ -48,17 +48,16 @@ hl.bind(key("CTRL + K"), d(hl.dsp.window.move({ direction = "up" })))
 hl.bind(key("SHIFT + CTRL + H"), d(hl.dsp.window.move({ monitor = "-1" })))
 hl.bind(key("SHIFT + CTRL + L"), d(hl.dsp.window.move({ monitor = "+1" })))
 
--- --- Columnas ---
--- meter/sacar la ventana a la columna vecina (consume-or-expel en niri)
-hl.bind(key("bracketleft"),  d(hl.dsp.window.move({ direction = "left" })))
-hl.bind(key("bracketright"), d(hl.dsp.window.move({ direction = "right" })))
-hl.bind(key("W"),            d(hl.dsp.group.toggle()))                       -- columna en pestañas
-hl.bind(key("R"),            lm("colresize +conf"))                          -- anchos 1/3 1/2 2/3
+-- --- Divisiones (dwindle) ---
+hl.bind(key("bracketleft"),  lm("swapsplit"))                                -- intercambiar las dos mitades
+hl.bind(key("bracketright"), lm("movetoroot"))                               -- subir la ventana a la raíz
+hl.bind(key("W"),            d(hl.dsp.group.toggle()))                       -- grupo en pestañas
+hl.bind(key("R"),            lm("togglesplit"))                              -- división horizontal/vertical
 hl.bind(key("F"),            d(hl.dsp.window.fullscreen({ mode = "maximized",  action = "toggle" })))
 hl.bind(key("SHIFT + F"),    d(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" })))
-hl.bind(key("C"),            lm("center"))                                  -- centrar columna
-hl.bind(key("minus"),        lm("colresize -0.1"))
-hl.bind(key("equal"),        lm("colresize +0.1"))
+hl.bind(key("C"),            d(hl.dsp.window.center()))                      -- centrar ventana flotante
+hl.bind(key("minus"),        lm("splitratio -0.1"))
+hl.bind(key("equal"),        lm("splitratio +0.1"))
 hl.bind(key("V"),            d(hl.dsp.window.float({ action = "toggle" })))
 
 -- --- Workspaces (m = del monitor actual; U = abajo/siguiente, I = arriba/anterior) ---
@@ -72,8 +71,8 @@ for i = 1, 5 do
 end
 
 -- --- Mouse ---
-hl.bind(key("mouse_down"), lm("focus r"))
-hl.bind(key("mouse_up"),   lm("focus l"))
+hl.bind(key("mouse_down"), d(hl.dsp.focus({ direction = "right" })))
+hl.bind(key("mouse_up"),   d(hl.dsp.focus({ direction = "left" })))
 hl.bind(key("mouse:272"),  hl.dsp.window.drag(),   { mouse = true })
 hl.bind(key("mouse:273"),  hl.dsp.window.resize(), { mouse = true })
 
@@ -94,7 +93,7 @@ hl.bind("CTRL + ALT + Delete", d(hl.dsp.exit()))                       -- salir 
 hl.bind(key("SHIFT + P"), run("sh -c 'sleep 0.3; ~/.local/bin/monitors off'"))
 
 -- --- Capturas (como niri: guardan en ~/Pictures/Screenshots y copian al portapapeles) ---
-hl.bind(key("SHIFT + S"), run("/home/gryy/.local/bin/captura region"))
-hl.bind(key("CTRL + S"),  run("/home/gryy/.local/bin/captura pantalla"))
-hl.bind(key("ALT + S"),   run("/home/gryy/.local/bin/captura ventana"))
-hl.bind(key("SHIFT + A"), run("/home/gryy/.local/bin/captura anotar"))    -- área → satty
+hl.bind(key("SHIFT + S"), run("~/.local/bin/captura region"))
+hl.bind(key("CTRL + S"),  run("~/.local/bin/captura pantalla"))
+hl.bind(key("ALT + S"),   run("~/.local/bin/captura ventana"))
+hl.bind(key("SHIFT + A"), run("~/.local/bin/captura anotar"))    -- área → satty

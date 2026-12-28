@@ -3,28 +3,99 @@
 #   dots paquetes   regenera las listas de paquetes (lo llama el hook de pacman)
 #   dots guardar    paquetes + configs del sistema + commit + push (lo llama el timer diario)
 #   dots estado     qué cambió sin guardar
+# Lo llaman un hook y un timer: nunca debe preguntar nada.
 set -eu
 D="$HOME/dotfiles"
+PEND="$HOME/.local/state/dotfiles/pendientes"   # lo que instalar.sh no pudo instalar
+MAX=52428800                                    # 50 MB por archivo
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false SSH_ASKPASS=/bin/false GCM_INTERACTIVE=never
+export GIT_SSH_COMMAND='ssh -oBatchMode=yes' GIT_EDITOR=true
+
+g() { git -C "$D" "$@"; }
+aviso() { echo "dots: $*" >&2; }
+
+# lista = instalados a mano + lo que ya estaba y sigue instalado (aunque sea como
+# dependencia) + pendientes, menos paquetes/excluir.txt
+lista() {   # $1 repo|aur, $2 n|m
+    f="$D/paquetes/$1.txt"
+    excl="$D/paquetes/excluir.txt"; [ -f "$excl" ] || excl=/dev/null
+    explicitos=$(pacman -Qqe"$2" || true)
+    instalados=$(pacman -Qq"$2" || true)
+    pendientes=""
+    [ ! -f "$PEND" ] || pendientes=$(awk -v t="$1" '$1 == t { print $2 }' "$PEND")
+    {
+        printf '%s\n' "$explicitos" "$pendientes"
+        [ ! -f "$f" ] || printf '%s\n' "$instalados" | grep -xF -f "$f" || true
+    } | grep -v '^$' | { grep -vxF -f "$excl" || true; } | LC_ALL=C sort -u > "$f.tmp$$"
+    mv -f "$f.tmp$$" "$f"
+}
 
 paquetes() {
-    pacman -Qqen > "$D/paquetes/repo.txt"    # instalados a mano, de repos
-    pacman -Qqem > "$D/paquetes/aur.txt"     # instalados a mano, del AUR
+    todos=$(pacman -Qq)   # si pacman falla, salir sin vaciar las listas
+    lista repo n
+    lista aur m
+    if [ -f "$PEND" ]; then   # lo que ya se instaló deja de estar pendiente
+        printf '%s\n' "$todos" | awk 'NR == FNR { i[$1] = 1; next } !($2 in i)' - "$PEND" > "$PEND.tmp$$"
+        mv -f "$PEND.tmp$$" "$PEND"
+    fi
+}
+
+# saca del commit lo que no debe subirse (el repo es público)
+filtrar() {
+    g -c core.quotepath=false diff --cached --no-renames --name-only --diff-filter=AMT |
+    while IFS= read -r a; do
+        if [ "$(g cat-file -s ":$a")" -gt "$MAX" ]; then
+            aviso "'$a' pesa más de 50 MB; no se guarda"
+            g reset -q -- "$a"
+        elif [ "$a" = home/.config/zed/settings.json ] && g show ":$a" | grep -q '"ssh_connections"'; then
+            aviso "la config de Zed tiene conexiones SSH; no se guarda (quítalas del archivo)"
+            g reset -q -- "$a"
+        fi
+    done
+}
+
+confirmar() {   # $1 mensaje: commit solo si hay algo preparado
+    filtrar
+    g diff --cached --quiet && return 0
+    g -c commit.gpgsign=false commit -qm "$1"
+    hubo=1
+}
+
+subir() {
+    g remote | grep -q . || return 0
+    [ "$(g rev-list --count '@{u}..HEAD' 2>/dev/null || echo 1)" -gt 0 ] || return 0
+    if ! g pull -q --rebase --autostash; then
+        g rebase --abort >/dev/null 2>&1 || true
+        aviso "commit hecho, pero no se pudo actualizar desde GitHub (sin internet o hay conflictos); no se subió"
+    elif [ -n "$(g ls-files -u)" ]; then
+        aviso "quedaron conflictos al reponer los cambios locales: revisa 'git status' (no se subió)"
+    else
+        g push -q || aviso "commit hecho, pero no se pudo subir (sin internet o sin sesión de git)"
+    fi
 }
 
 case "${1:-estado}" in
     paquetes) paquetes ;;
     guardar)
         paquetes
+        if [ -n "$(g ls-files -u)" ] || [ -d "$D/.git/rebase-merge" ] || [ -d "$D/.git/rebase-apply" ] ||
+           [ -f "$D/.git/MERGE_HEAD" ]; then
+            aviso "~/dotfiles tiene un conflicto o una operación a medias; arréglalo primero"; exit 1
+        fi
         cp /etc/sddm.conf.d/*.conf "$D/system/etc/sddm.conf.d/" 2>/dev/null || true
         cp /etc/sddm/weston.ini "$D/system/etc/sddm/" 2>/dev/null || true
-        dconf dump /org/gnome/desktop/interface/ > "$D/system/gnome-interface.dconf" 2>/dev/null || true
-        git -C "$D" add -A
-        if git -C "$D" diff --cached --quiet; then echo "dots: nada que guardar"; exit 0; fi
-        git -C "$D" commit -qm "auto: $(date '+%Y-%m-%d %H:%M')"
-        if git -C "$D" remote | grep -q .; then
-            git -C "$D" push -q || echo "dots: commit hecho, pero no se pudo subir (sin internet o sin sesión de git)" >&2
+        gtk=$(dconf dump /org/gnome/desktop/interface/ 2>/dev/null || true)
+        [ -z "$gtk" ] || printf '%s\n' "$gtk" > "$D/system/gnome-interface.dconf"
+        hubo=0
+        g reset -q
+        g add -A -- home system paquetes
+        confirmar "auto: $(date '+%Y-%m-%d %H:%M')"
+        if [ -d "$D/wallpapers" ]; then
+            g add -A -- wallpapers
+            confirmar "wallpapers: $(date '+%Y-%m-%d %H:%M')"
         fi
-        echo "dots: guardado" ;;
-    estado) paquetes; git -C "$D" status --short ;;
+        subir
+        if [ "$hubo" = 1 ]; then echo "dots: guardado"; else echo "dots: nada que guardar"; fi ;;
+    estado) paquetes; g status --short ;;
     *) echo "uso: dots paquetes|guardar|estado" >&2; exit 2 ;;
 esac

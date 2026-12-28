@@ -1,13 +1,35 @@
 #!/bin/sh
 # Uso: wall ~/Pictures/wallpapers/imagen.png
+#      wall --restaurar   → vuelve a poner el guardado (lo llaman niri y Hyprland al entrar)
 #  1. pone el wallpaper (awww)
 #  2. deja una copia fija en ~/.local/state/wallpaper/current.jpg (la leen hyprlock y sddm-wall)
 #  3. guarda cuál es el actual (lo lee la isla)
 #  4. regenera los colores ANSI de foot (matugen) y los aplica en vivo
 set -e
-img="$(realpath "$1")"
 state="$HOME/.local/state"
-awww img --transition-type random --transition-fps 165 --transition-duration 1.2 "$img"
+
+esperar() {   # espera hasta 5 s a que responda awww-daemon
+    i=0
+    until awww query "$@" >/dev/null 2>&1; do
+        i=$((i + 1)); [ "$i" -lt 50 ] || return 1
+        sleep 0.1
+    done
+}
+
+if [ "${1:-}" = "--restaurar" ]; then
+    img=$(cat "$state/quickshell/wallpaper" 2>/dev/null || true)
+    [ -f "$img" ] || img="$state/wallpaper/current.jpg"
+    [ -f "$img" ] || exit 0
+    if esperar; then awww img --transition-type none "$img" || true; fi
+    bg=/var/lib/sddm-isla/background.jpg   # fondo del overview (solo niri tiene ese daemon)
+    if [ -f "$bg" ] && esperar -n backdrop; then awww img -n backdrop --transition-type none "$bg" || true; fi
+    exit 0
+fi
+
+img="$(realpath -s "$1")"   # -s: conservar la ruta por el enlace de ~/Pictures
+[ -f "$img" ] || { echo "wall: no existe $1" >&2; exit 1; }
+awww img --transition-type random --transition-fps 165 --transition-duration 1.2 "$img" ||
+    echo "wall: awww no está corriendo; guardo el fondo igual" >&2
 mkdir -p "$state/wallpaper" "$state/quickshell"
 magick "$img[0]" -resize '1920x1080^' -gravity center -extent 1920x1080 \
     -quality 92 "$state/wallpaper/current.tmp.jpg"

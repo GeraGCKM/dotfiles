@@ -7,7 +7,10 @@ set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd)
 LOG="$D/instalar-$(date +%Y%m%d-%H%M).log"
 exec > >(tee -a "$LOG") 2>&1
+PEND="$HOME/.local/state/dotfiles/pendientes"   # lo que falta por instalar (lo lee dots)
+resp="$HOME/.dotfiles-respaldo-$(date +%Y%m%d-%H%M)"
 saltados=()
+renombrado=0
 
 paso()  { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 aviso() { printf '\033[33m!! %s\033[0m\n' "$*"; }
@@ -15,8 +18,43 @@ aviso() { printf '\033[33m!! %s\033[0m\n' "$*"; }
 [ "$(id -u)" -ne 0 ] || { echo "No lo corras como root (pide sudo solo)."; exit 1; }
 command -v pacman >/dev/null || { echo "Esto es para Arch/CachyOS."; exit 1; }
 
+# sudo una sola vez: se renueva mientras viva este script
+sudo -v || exit 1
+( while kill -0 $$ 2>/dev/null; do sudo -n -v; sleep 50; done ) >/dev/null 2>&1 &
+vigia=$!
+trap 'kill "$vigia" 2>/dev/null' EXIT
+
+leer_lista() {     # $1 repo|aur: la lista más lo que quedó pendiente la vez anterior
+    { cat "$D/paquetes/$1.txt"
+      [ -f "$PEND" ] && awk -v t="$1" '$1 == t { print $2 }' "$PEND"
+    } | grep -v -e '^#' -e '^$' | LC_ALL=C sort -u
+}
+
+instalado() {      # $1 nombre exacto
+    local todos
+    todos=$(pacman -Qq)
+    grep -qxF -- "$1" <<<"$todos"
+}
+
+guardar_pendientes() {
+    local p
+    mkdir -p "${PEND%/*}"
+    { for p in "${repo[@]}"; do instalado "$p" || echo "repo $p"; done
+      for p in "${aur[@]}"; do instalado "$p" || echo "aur $p"; done
+    } > "$PEND.tmp" && mv -f "$PEND.tmp" "$PEND"
+}
+
 instalar_uno() {   # $1 nombre, $2 repo|aur
-    if [ "$2" = repo ]; then sudo pacman -S --needed "$1"; else paru -S --needed "$1"; fi
+    if [ "$2" = repo ]; then sudo pacman -S --needed --noconfirm "$1"
+    else paru -S --needed --noconfirm --skipreview "$1"; fi
+}
+
+renombrar() {      # $1 viejo, $2 nuevo, $3 repo|aur
+    local -n l=$3
+    local i
+    for i in "${!l[@]}"; do [ "${l[$i]}" = "$1" ] && l[i]=$2; done
+    renombrado=1
+    guardar_pendientes
 }
 
 resolver() {       # $1 nombre que no existe, $2 archivo de lista, $3 repo|aur
@@ -31,6 +69,7 @@ resolver() {       # $1 nombre que no existe, $2 archivo de lista, $3 repo|aur
                [ -n "$nuevo" ] || continue
                if instalar_uno "$nuevo" "$tipo"; then
                    sed -i "s/^${p}\$/${nuevo}/" "$lista"
+                   renombrar "$p" "$nuevo" "$tipo"
                    echo "-> '$p' cambiado por '$nuevo' en $(basename "$lista")"
                    return 0
                fi
@@ -41,38 +80,49 @@ resolver() {       # $1 nombre que no existe, $2 archivo de lista, $3 repo|aur
     done
 }
 
+# Las listas se leen antes de instalar (el hook de pacman las reescribe) y todo lo que
+# falta se anota ya como pendiente: si esto se corta, dots no lo borra de las listas.
+mapfile -t repo < <(leer_lista repo)
+mapfile -t aur < <(leer_lista aur)
+guardar_pendientes
+
 paso "Actualizando el sistema"
-sudo pacman -Syu
+sudo pacman -Syu --noconfirm || { aviso "Falló la actualización del sistema; arréglalo y vuelve a correr esto."; exit 1; }
 
 paso "Herramientas base"
-sudo pacman -S --needed git stow paru github-cli
+sudo pacman -S --needed --noconfirm git stow paru github-cli || { aviso "No se pudieron instalar las herramientas base."; exit 1; }
 
 paso "Paquetes de los repos"
 disponibles=$(pacman -Slq | sort -u)
 ok=()
-while read -r p; do
-    [ -n "$p" ] || continue
-    pacman -Qq "$p" >/dev/null 2>&1 && continue   # ya instalado: no reinstalar ni bajar versión
+for p in "${repo[@]}"; do
+    instalado "$p" && continue   # ya instalado: no reinstalar ni bajar versión
     if grep -qxF "$p" <<<"$disponibles"; then ok+=("$p"); else resolver "$p" "$D/paquetes/repo.txt" repo; fi
-done < "$D/paquetes/repo.txt"
-if [ ${#ok[@]} -gt 0 ] && ! sudo pacman -S --needed "${ok[@]}"; then
+done
+if [ ${#ok[@]} -gt 0 ] && ! sudo pacman -S --needed --noconfirm "${ok[@]}"; then
     aviso "Falló la instalación en bloque; voy uno por uno."
-    for p in "${ok[@]}"; do sudo pacman -S --needed "$p" || saltados+=("$p (repo, falló)"); done
+    for p in "${ok[@]}"; do sudo pacman -S --needed --noconfirm "$p" || saltados+=("$p (repo, falló)"); done
 fi
 
 paso "Paquetes del AUR"
-paru -Sua || aviso "No se pudieron actualizar los del AUR."
-while read -r p; do
-    [ -n "$p" ] || continue
-    pacman -Qq "$p" >/dev/null 2>&1 && continue   # ya instalado: no reinstalar ni bajar versión
+paru -Sua --noconfirm --skipreview || aviso "No se pudieron actualizar los del AUR."
+for p in "${aur[@]}"; do
+    instalado "$p" && continue
     if ! paru -Si --aur "$p" >/dev/null 2>&1; then resolver "$p" "$D/paquetes/aur.txt" aur; continue; fi
-    paru -S --needed "$p" || saltados+=("$p (aur, falló al compilar)")
-done < "$D/paquetes/aur.txt"
+    instalar_uno "$p" aur || saltados+=("$p (aur, falló al compilar)")
+done
+
+# lo de las listas queda como instalado a mano (no como dependencia)
+explicitos=()
+for p in "${repo[@]}" "${aur[@]}"; do instalado "$p" && explicitos+=("$p"); done
+if [ ${#explicitos[@]} -gt 0 ]; then
+    sudo pacman -D --asexplicit "${explicitos[@]}" >/dev/null || aviso "No se pudieron marcar como explícitos."
+fi
+guardar_pendientes
 
 paso "Enlazando configs (lo que estorbe se respalda)"
-resp="$HOME/.dotfiles-respaldo-$(date +%Y%m%d-%H%M)"
 # carpetas que NO se enlazan completas (otros programas escriben en ellas)
-mkdir -p ~/.config/systemd/user ~/.local/bin ~/.local/share ~/.local/share/applications
+mkdir -p ~/.config/systemd/user ~/.config/zed ~/.config/micro ~/.local/bin ~/.local/share/applications
 respaldar() {
     local rel=$1 dest="$HOME/$1"
     [ -e "$dest" ] || [ -L "$dest" ] || return 0
@@ -84,34 +134,95 @@ cd "$D/home"
 shopt -s dotglob nullglob
 for e in *; do case $e in .config|.local) ;; *) respaldar "$e" ;; esac; done
 for e in .config/* .local/bin/* .local/share/*; do
-    case $e in .config/systemd) for u in .config/systemd/user/*; do respaldar "$u"; done ;; *) respaldar "$e" ;; esac
+    case $e in
+        .config/systemd|.config/zed|.config/micro|.local/share/applications)   # archivo por archivo
+            while IFS= read -r u; do respaldar "$u"; done < <(find "$e" ! -type d) ;;
+        *) respaldar "$e" ;;
+    esac
 done
+shopt -u dotglob nullglob
 cd "$D"
 stow -R -d "$D" -t "$HOME" home || aviso "stow tuvo problemas: revisa arriba."
 
+paso "Wallpapers"
+w="$HOME/Pictures/wallpapers"
+mkdir -p "$D/wallpapers" "$HOME/Pictures"
+if [ "$(readlink -f "$w")" != "$(readlink -f "$D/wallpapers")" ]; then
+    enlazar=1
+    if [ -d "$w" ] && [ ! -L "$w" ]; then   # carpeta real: juntar sin sobrescribir
+        cp -R --update=none "$w/." "$D/wallpapers/" || { enlazar=0; aviso "No se pudieron juntar; $w se queda como está."; }
+    fi
+    if [ "$enlazar" = 1 ]; then
+        if [ -e "$w" ] || [ -L "$w" ]; then
+            mkdir -p "$resp/Pictures"; mv "$w" "$resp/Pictures/wallpapers"
+            echo "respaldado: ~/Pictures/wallpapers"
+        fi
+        ln -s "$D/wallpapers" "$w"
+    fi
+fi
+
 paso "Archivos del sistema"
 sudo cp -r "$D/system/etc/." /etc/
-sudo install -d -o "$USER" -g "$USER" -m 755 /var/lib/sddm-isla
-dconf load /org/gnome/desktop/interface/ < "$D/system/gnome-interface.dconf" || aviso "No se cargaron los ajustes de GTK."
+sudo install -d /etc/pacman.d/hooks
+sed -e "s|@USUARIO@|$USER|g" -e "s|@HOME@|$HOME|g" "$D/system/dotfiles-paquetes.hook.plantilla" |
+    sudo tee /etc/pacman.d/hooks/dotfiles-paquetes.hook >/dev/null || aviso "No se instaló el hook de pacman."
+sudo install -d -o "$USER" -g "$(id -gn)" -m 755 /var/lib/sddm-isla
+cargar_gtk=(dconf load /org/gnome/desktop/interface/)
+[ -n "${WAYLAND_DISPLAY:-}" ] || cargar_gtk=(dbus-run-session -- "${cargar_gtk[@]}")   # desde la TTY no hay bus gráfico
+"${cargar_gtk[@]}" < "$D/system/gnome-interface.dconf" || aviso "No se cargaron los ajustes de GTK."
+
+# identidad de git (para que dots pueda hacer commit): la del historial de este repo
+for campo in name:%an email:%ae; do
+    [ -n "$(git -C "$D" config "user.${campo%:*}")" ] && continue
+    v=$(git -C "$D" log -1 --author='users\.noreply\.github\.com' --format="${campo#*:}")
+    [ -n "$v" ] && git config --global "user.${campo%:*}" "$v"
+done
 
 paso "Servicios"
 systemctl --user daemon-reload
 for u in hypridle.service hyprpolkitagent.service dots-guardar.timer; do
     systemctl --user enable "$u" || aviso "No se pudo activar $u"
 done
-[ "$(getent passwd "$USER" | cut -d: -f7)" = /usr/bin/zsh ] || chsh -s /usr/bin/zsh
+sudo systemctl enable --force sddm.service || aviso "No se pudo activar sddm"
+sudo systemctl enable sshd.service || aviso "No se pudo activar sshd"
+systemctl is-enabled --quiet NetworkManager.service ||
+    sudo systemctl enable NetworkManager.service || aviso "No se pudo activar NetworkManager"
+[ "$(systemctl get-default)" = graphical.target ] || sudo systemctl set-default graphical.target
+[ "$(getent passwd "$USER" | cut -d: -f7)" = /usr/bin/zsh ] || sudo chsh -s /usr/bin/zsh "$USER"
+
+paso "Fondo inicial"
+# sin compositor: deja current.jpg, el estado y los colores de foot para el primer inicio
+estado="$HOME/.local/state"
+img=$(cat "$estado/quickshell/wallpaper" 2>/dev/null)
+if [ ! -f "$img" ] || [ ! -f "$estado/wallpaper/current.jpg" ]; then
+    [ -f "$img" ] || img=$(find -H "$w" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \
+        -o -iname '*.png' -o -iname '*.webp' \) | LC_ALL=C sort | head -1)
+    if [ -f "$img" ]; then
+        mkdir -p "$estado/wallpaper" "$estado/quickshell"
+        magick "$img[0]" -resize '1920x1080^' -gravity center -extent 1920x1080 \
+            -quality 92 "$estado/wallpaper/current.jpg" || aviso "No se pudo preparar el fondo."
+        printf '%s\n' "$img" > "$estado/quickshell/wallpaper"
+        matugen image "$img" -m dark --source-color-index 0 --contrast 1 || aviso "matugen falló."
+        "$HOME/.local/bin/foot-colors" || true
+    else
+        aviso "No hay wallpapers en ~/Pictures/wallpapers."
+    fi
+fi
 
 paso "Tema del login"
 "$HOME/.local/bin/sddm-wall" --instalar || aviso "Corre 'sddm-wall --instalar' después de elegir un fondo."
 
-if ! git -C "$D" diff --quiet -- paquetes; then
+if [ "$renombrado" = 1 ] && ! git -C "$D" diff --quiet -- paquetes; then
     git -C "$D" commit -qm "paquetes: nombres corregidos al instalar" -- paquetes && echo "Listas corregidas guardadas en git."
 fi
 
 paso "Listo"
+guardar_pendientes
 if [ ${#saltados[@]} -gt 0 ]; then
     aviso "Quedaron pendientes:"; printf '   - %s\n' "${saltados[@]}"
+    echo "Anotados en $PEND (se reintentan al volver a correr esto)."
 fi
-echo "Falta: iniciar sesión en GitHub (gh auth login && gh auth setup-git),"
-echo "copiar tus wallpapers a ~/Pictures/wallpapers, correr 'wall <imagen>' y reiniciar."
+echo "Para que los respaldos suban a GitHub: gh auth login && gh auth setup-git"
 echo "Log completo: $LOG"
+read -rp "¿Reiniciar ahora? [s/N] " r </dev/tty || r=
+case $r in [sS]*) sudo systemctl reboot ;; esac

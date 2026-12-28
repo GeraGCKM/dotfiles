@@ -5,32 +5,46 @@ Mi escritorio en CachyOS: **niri** (principal) y **Hyprland**, con un shell prop
 **hypridle + hyprlock** y un tema de **SDDM** propio. Estilo cristal en blanco y negro,
 todo recto, sin bordes.
 
-## Instalar (en un CachyOS recién instalado)
+## Instalar (en un CachyOS mínimo, sin escritorio)
+
+Desde la TTY, con tu usuario (no root) y con internet:
 
 ```sh
-sudo pacman -S --needed git
-git clone https://github.com/GeraGCKM/dotfiles ~/dotfiles
-~/dotfiles/instalar.sh
+curl -fsSL https://raw.githubusercontent.com/GeraGCKM/dotfiles/main/install.sh | bash
 ```
 
-El instalador:
-- instala los paquetes de `paquetes/repo.txt` y `paquetes/aur.txt` (siempre la versión actual);
-- si un paquete ya no existe o cambió de nombre, pregunta qué hacer con ese y sigue con los demás;
-- no toca lo que ya está instalado;
-- enlaza las configs con GNU Stow (lo que estorbe lo respalda en `~/.dotfiles-respaldo-FECHA`);
-- copia los archivos del sistema (`system/etc`), activa servicios e instala el tema del login;
-- deja un log en `instalar-FECHA.log`. Se puede correr varias veces.
+Y al terminar, reiniciar.
 
-Después: copiar los wallpapers a `~/Pictures/wallpapers`, correr `wall <imagen>` y reiniciar.
+`install.sh` instala git, clona el repo en `~/dotfiles` (o lo actualiza) y corre `instalar.sh`, que:
+- pide la contraseña de sudo una vez y actualiza el sistema;
+- instala los paquetes de `paquetes/repo.txt` y `paquetes/aur.txt` (siempre la versión actual), sin confirmar;
+- si un paquete ya no existe o cambió de nombre, pregunta qué hacer con ese y sigue con los demás;
+  lo que se salte o falle queda en `~/.local/state/dotfiles/pendientes`;
+- enlaza las configs con GNU Stow (lo que estorbe lo respalda en `~/.dotfiles-respaldo-FECHA`);
+- enlaza los wallpapers, copia los archivos del sistema, activa servicios (SDDM, SSH, NetworkManager),
+  pone zsh, el fondo inicial y el tema del login;
+- deja un log en `instalar-FECHA.log`. Se puede correr varias veces (`~/dotfiles/instalar.sh`).
+
+No toca el firewall, los kernels, el cargador de arranque, Secure Boot ni snapper.
+
 Para que el respaldo diario suba a GitHub: `gh auth login && gh auth setup-git`.
+
+## Wallpapers
+
+Viven en `wallpapers/` y `~/Pictures/wallpapers` es un enlace a esa carpeta: lo que guardes ahí
+aparece en el selector de la isla y `dots guardar` lo sube en un commit aparte (`wallpapers: FECHA`).
+Si ya tenías una carpeta propia, el instalador la junta (sin sobrescribir) y respalda la original.
+Las imágenes no son mías: el crédito es de sus autores (ver `wallpapers/README.md`).
+No se suben archivos de más de 50 MB. El repo es público: no metas ahí fotos personales.
 
 ## Estructura
 
 | Carpeta | Qué es |
 |---|---|
-| `home/` | configs, enlazadas en `~` con Stow (`.config/niri`, `hypr`, `quickshell`, `foot`, `matugen`, `fontconfig`, `.local/bin`, `.zshrc`, tema de SDDM) |
-| `system/` | archivos de `/etc` (SDDM, weston del login, hook de pacman) y ajustes de GTK |
-| `paquetes/` | listas de paquetes instalados a mano (repos y AUR) |
+| `home/` | configs, enlazadas en `~` con Stow (`.config/niri`, `hypr`, `quickshell`, `foot`, `matugen`, `fontconfig`, `zed`, `micro`, `.local/bin`, `.zshrc`, tema de SDDM) |
+| `system/` | archivos de `/etc` (SDDM, weston del login), plantilla del hook de pacman y ajustes de GTK |
+| `paquetes/` | listas de paquetes (repos y AUR); `excluir.txt` es lo que nunca se anota |
+| `wallpapers/` | fondos de pantalla |
 
 ## Mantenerlo al día
 
@@ -50,4 +64,5 @@ Para que el respaldo diario suba a GitHub: `gh auth login && gh auth setup-git`.
     && cd quickshell && sed -i 's/^pkgrel=.*/pkgrel=1.2/' PKGBUILD \
     && makepkg -sirc && cd ~ && rm -rf /tmp/quickshell
   ```
-- No incluye: cuentas, perfil del navegador, llaves SSH ni wallpapers.
+- No incluye: cuentas, perfil del navegador ni llaves SSH.
+- No agregues conexiones SSH a la config de Zed: `dots` no la sube mientras las tenga.

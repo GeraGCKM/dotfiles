@@ -7,7 +7,7 @@ hl.config({
         gaps_in     = 1,          -- 2 px entre ventanas
         gaps_out    = 5,          -- 5 px al borde (igual que gaps + struts en niri)
         border_size = 0,          -- sin bordes
-        layout      = "scrolling",
+        layout      = "dwindle",
         resize_on_border = false,
         allow_tearing    = false,
     },
@@ -33,14 +33,8 @@ hl.config({
         follow_mouse       = 1,   -- el foco sigue al mouse (como focus-follows-mouse en niri)
     },
 
-    -- columnas como en niri
-    scrolling = {
-        column_width             = 0.5,
-        explicit_column_widths   = "0.333, 0.5, 0.667",
-        focus_fit_method         = 1,      -- traer a la vista sin centrar
-        fullscreen_on_one_column = false,
-        wrap_focus               = false,
-        wrap_swapcol             = false,
+    dwindle = {
+        preserve_split = true,    -- necesario para que togglesplit se mantenga
     },
 
     binds = {
