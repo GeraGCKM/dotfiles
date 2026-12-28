@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -152,29 +151,10 @@ PanelWindow {
 
     // ---------- profundidad: sombra y pantalla oscurecida ----------
     // en cuatro tiras alrededor de la caja: debajo de ella solo queda el blur
-    component Outside: Item {
-        id: strip
-        clip: true
-        opacity: root.shown
-        Rectangle {
-            anchors.fill: parent
-            color: Qt.rgba(0, 0, 0, Config.launcher.dim)
-        }
-        RectangularShadow {
-            x: box.x - strip.x
-            y: box.y - strip.y
-            width: box.width
-            height: box.height
-            offset.y: Config.launcher.shadowOffset
-            blur: Config.launcher.shadowBlur
-            radius: Config.launcher.radius
-            color: Qt.rgba(0, 0, 0, Config.launcher.shadowOpacity)
-        }
-    }
-    Outside { width: parent.width; height: box.y }
-    Outside { y: box.y + box.height; width: parent.width; height: parent.height - y }
-    Outside { y: box.y; width: box.x; height: box.height }
-    Outside { x: box.x + box.width; y: box.y; width: parent.width - x; height: box.height }
+    Outside { box: box; shown: root.shown; width: parent.width; height: box.y }
+    Outside { box: box; shown: root.shown; y: box.y + box.height; width: parent.width; height: parent.height - y }
+    Outside { box: box; shown: root.shown; y: box.y; width: box.x; height: box.height }
+    Outside { box: box; shown: root.shown; x: box.x + box.width; y: box.y; width: parent.width - x; height: box.height }
 
     // ---------- caja ----------
     readonly property int pad: Config.launcher.padding
