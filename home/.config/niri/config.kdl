@@ -99,14 +99,6 @@ window-rule {
     draw-border-with-background false
 }
 
-// Terminal (foot): cada esquina por separado, cambia la que quieras.
-// Orden (como en CSS): arriba-izquierda, arriba-derecha, abajo-derecha, abajo-izquierda
-// Va después de la regla global para que mande
-window-rule {
-    match app-id="^foot$"
-    geometry-corner-radius 3 3 3 3
-}
-
 // Blur detrás de foot y Nautilus (la transparencia la pone foot; la de Nautilus, la regla de abajo)
 window-rule {
     match app-id="^foot$"
