@@ -7,6 +7,9 @@ Singleton {
     readonly property QtObject style: QtObject {
         // negro de la isla y el launcher: 0 = solo blur, 1 = negro sólido
         readonly property real backgroundOpacity: 0.7
+        // cuánto color del wallpaper toma cada cosa (en blanco y negro no se usan)
+        readonly property real backgroundTint: 0.07   // el negro
+        readonly property real foregroundTint: 0.06   // el texto
     }
 
     readonly property QtObject island: QtObject {
@@ -103,11 +106,16 @@ Singleton {
     }
 
     readonly property QtObject wallpapers: QtObject {
-        readonly property string dir: "~/Pictures/wallpapers"
+        // una pestaña del selector por carpeta; para agregar otra, basta otra línea
+        readonly property var sources: [
+            { id: "imagenes", label: "Imágenes", dir: "~/Pictures/wallpapers", types: ["png", "jpg", "jpeg", "webp"] },
+            { id: "animados", label: "Animados", dir: "~/Videos/wallpapers",   types: ["mp4", "webm", "mkv", "gif"] }
+        ]
         readonly property string thumbSize: "384x216"   // miniaturas en caché
         readonly property int thumbWidth: 192
         readonly property int thumbHeight: 108
         readonly property int spacing: 10
+        readonly property int minWidth: 380             // para que quepan las pestañas
         readonly property int maxWidth: 1100            // ancho máximo de la tira
     }
 
@@ -134,6 +142,7 @@ Singleton {
         readonly property real mass: 1.0
         readonly property int contentDuration: 260   // ms: contenido que se desliza entre secciones
         readonly property int textDuration: 260      // ms: texto que cambia (sube y entra el nuevo)
+        readonly property int colorDuration: 600     // ms: colores al cambiar de wallpaper
     }
 
     readonly property QtObject font: QtObject {

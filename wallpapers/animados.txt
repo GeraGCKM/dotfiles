@@ -1,0 +1,4 @@
+# Wallpapers animados: los videos no se suben, solo de dónde bajarlos.
+# Van en ~/Videos/wallpapers. Uno por línea: nombre del archivo | enlace
+#
+# lluvia-ciudad.mp4 | https://ejemplo.com/lluvia-ciudad

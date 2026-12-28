@@ -12,7 +12,7 @@ Item {
         : Audio.volume < 0.34 ? "󰕿"
         : Audio.volume < 0.67 ? "󰖀"
         : "󰕾"
-    readonly property color barColor: Audio.muted ? Colors.foregroundFaint : Colors.foreground
+    readonly property color barColor: Audio.muted ? Colors.foregroundFaint : Colors.accent
 
     Text {
         id: icon

@@ -162,6 +162,7 @@ if [ "$(readlink -f "$w")" != "$(readlink -f "$D/wallpapers")" ]; then
         ln -s "$D/wallpapers" "$w"
     fi
 fi
+mkdir -p "$HOME/Videos/wallpapers"   # los animados: fuera del repo (ver wallpapers/animados.txt)
 
 paso "Archivos del sistema"
 sudo cp -r "$D/system/etc/." /etc/
@@ -183,20 +184,16 @@ systemctl is-enabled --quiet NetworkManager.service ||
 [ "$(getent passwd "$USER" | cut -d: -f7)" = /usr/bin/zsh ] || sudo chsh -s /usr/bin/zsh "$USER"
 
 paso "Fondo inicial"
-# sin compositor: deja current.jpg, el estado y los colores de foot para el primer inicio
+# sin compositor: `wall` deja current.jpg, el estado y los colores para el primer inicio
 estado="$HOME/.local/state"
 img=$(cat "$estado/quickshell/wallpaper" 2>/dev/null)
 colores="$HOME/.config/foot/colors.ini"   # lo genera matugen; no está en el repo
-if [ ! -f "$img" ] || [ ! -f "$estado/wallpaper/current.jpg" ] || [ ! -s "$colores" ]; then
+if [ ! -f "$img" ] || [ ! -f "$estado/wallpaper/current.jpg" ] || [ ! -s "$colores" ] ||
+   [ ! -s "$estado/quickshell/paleta.json" ]; then
     [ -f "$img" ] || img=$(find -H "$w" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \
         -o -iname '*.png' -o -iname '*.webp' \) | LC_ALL=C sort | head -1)
     if [ -f "$img" ]; then
-        mkdir -p "$estado/wallpaper" "$estado/quickshell"
-        magick "$img[0]" -resize '1920x1080^' -gravity center -extent 1920x1080 \
-            -quality 92 "$estado/wallpaper/current.jpg" || aviso "No se pudo preparar el fondo."
-        printf '%s\n' "$img" > "$estado/quickshell/wallpaper"
-        matugen image "$img" -m dark --source-color-index 0 --contrast 1 || aviso "matugen falló."
-        "$HOME/.local/bin/foot-colors" || true
+        "$HOME/.local/bin/wall" "$img" || aviso "No se pudo preparar el fondo."
     else
         aviso "No hay wallpapers en ~/Pictures/wallpapers."
     fi

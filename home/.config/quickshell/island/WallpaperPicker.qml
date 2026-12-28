@@ -8,7 +8,9 @@ Item {
     id: root
     signal done()   // la isla se cierra al recibirlo
 
-    readonly property var files: Wallpapers.files
+    property int tab: Wallpapers.currentSource()
+    readonly property var source: Wallpapers.sources[tab]
+    readonly property var files: Wallpapers.filesOf(source.id)
     property int selected: Math.max(0, files.indexOf(Wallpapers.current))
 
     readonly property int tw: Config.wallpapers.thumbWidth
@@ -17,8 +19,8 @@ Item {
     readonly property int headerHeight: 20
     readonly property int gap: 10
 
-    implicitWidth: files.length === 0 ? 300
-        : Math.min(Config.wallpapers.maxWidth, files.length * (tw + sp) - sp)
+    implicitWidth: Math.max(Config.wallpapers.minWidth,
+        Math.min(Config.wallpapers.maxWidth, files.length * (tw + sp) - sp))
     implicitHeight: headerHeight + gap + (files.length === 0 ? empty.implicitHeight : th + 8)
 
     function apply(i) {
@@ -32,11 +34,21 @@ Item {
         list.positionViewAtIndex(selected, ListView.Contain)
     }
 
-    // teclado: ←/→ o H/L, Enter; Esc lo maneja la isla
+    function goToTab(i) {
+        const n = Wallpapers.sources.length
+        tab = (i + n) % n
+        selected = Math.max(0, files.indexOf(Wallpapers.current))
+        Qt.callLater(() => list.positionViewAtIndex(selected, ListView.Contain))
+    }
+
+    // teclado: ←/→ o H/L, Enter; Tab (o ↑/↓, K/J) cambia de pestaña; C = color; Esc lo maneja la isla
     Keys.onPressed: e => {
         if (e.key === Qt.Key_Left || e.key === Qt.Key_H) { select(selected - 1); e.accepted = true }
         else if (e.key === Qt.Key_Right || e.key === Qt.Key_L) { select(selected + 1); e.accepted = true }
         else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { apply(selected); e.accepted = true }
+        else if (e.key === Qt.Key_Tab || e.key === Qt.Key_Down || e.key === Qt.Key_J) { goToTab(tab + 1); e.accepted = true }
+        else if (e.key === Qt.Key_Backtab || e.key === Qt.Key_Up || e.key === Qt.Key_K) { goToTab(tab - 1); e.accepted = true }
+        else if (e.key === Qt.Key_C) { Colors.toggleDynamic(); e.accepted = true }
     }
 
     Component.onCompleted: {
@@ -44,14 +56,66 @@ Item {
         list.positionViewAtIndex(selected, ListView.Contain)
     }
 
-    Text {
+    // pestañas a la izquierda, interruptor de color a la derecha
+    Item {
         id: header
+        width: root.implicitWidth
         height: root.headerHeight
-        verticalAlignment: Text.AlignVCenter
-        text: "Wallpapers · " + root.files.length
-        color: Colors.foregroundDim
-        font.family: Config.font.family
-        font.pixelSize: Config.font.size - 2
+
+        Row {
+            height: parent.height
+            spacing: 16
+
+            Repeater {
+                model: Wallpapers.sources
+
+                delegate: Text {
+                    id: tabLabel
+                    required property var modelData
+                    required property int index
+                    readonly property bool active: index === root.tab
+
+                    height: root.headerHeight
+                    verticalAlignment: Text.AlignVCenter
+                    text: modelData.label + " · " + Wallpapers.filesOf(modelData.id).length
+                    color: active || tabMouse.containsMouse ? Colors.foreground : Colors.foregroundDim
+                    font.family: Config.font.family
+                    font.pixelSize: Config.font.size - 2
+
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        width: parent.width
+                        height: 1
+                        color: Colors.accent
+                        visible: tabLabel.active
+                    }
+                    MouseArea {
+                        id: tabMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: root.goToTab(tabLabel.index)
+                    }
+                }
+            }
+        }
+
+        Text {
+            anchors.right: parent.right
+            height: root.headerHeight
+            verticalAlignment: Text.AlignVCenter
+            text: Colors.dynamic ? "󰏘 Color" : "󰏘 Blanco y negro"
+            color: colorMouse.containsMouse ? Colors.foreground
+                 : Colors.dynamic ? Colors.accent : Colors.foregroundDim
+            font.family: Config.font.family
+            font.pixelSize: Config.font.size - 2
+
+            MouseArea {
+                id: colorMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: Colors.toggleDynamic()
+            }
+        }
     }
 
     Text {
@@ -59,7 +123,7 @@ Item {
         anchors.top: header.bottom
         anchors.topMargin: root.gap
         visible: root.files.length === 0
-        text: "No hay imágenes en " + Config.wallpapers.dir
+        text: "Nada por aquí: pon archivos en " + root.source.dir
         color: Colors.foregroundDim
         font.family: Config.font.family
         font.pixelSize: Config.font.size - 1
@@ -116,7 +180,7 @@ Item {
                 width: 24
                 height: 3
                 radius: Math.min(Config.island.radius, height / 2)
-                color: Colors.foreground
+                color: Colors.accent
                 visible: cell.isCurrent
             }
 

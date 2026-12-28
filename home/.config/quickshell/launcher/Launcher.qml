@@ -185,7 +185,7 @@ PanelWindow {
                 width: list.width
                 height: root.rowH
                 radius: Math.min(Config.launcher.radius, height / 2)
-                color: index === root.selected ? Colors.surfaceActive : "transparent"
+                color: index === root.selected ? Colors.selection : "transparent"
 
                 Image {
                     id: icon

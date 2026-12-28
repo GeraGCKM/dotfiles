@@ -1,41 +1,147 @@
 #!/bin/sh
-# Uso: wall ~/Pictures/wallpapers/imagen.png
+# Uso: wall ~/Pictures/wallpapers/imagen.png   (o un video: mp4, webm, mkv, gif)
 #      wall --restaurar   → vuelve a poner el guardado (lo llaman niri y Hyprland al entrar)
-#  1. pone el wallpaper (awww)
+#  1. pone el wallpaper con skwd-paper; si falta o falla, con awww (de un video, un cuadro fijo)
 #  2. deja una copia fija en ~/.local/state/wallpaper/current.jpg (la leen hyprlock y sddm-wall)
 #  3. guarda cuál es el actual (lo lee la isla)
-#  4. regenera los colores ANSI de foot (matugen) y los aplica en vivo
-set -e
+#  4. saca los colores (matugen): los de foot y el acento de la isla, una sola vez por fondo
+# Sin sesión gráfica (instalar.sh) se salta el paso 1.
+set -eu
 state="$HOME/.local/state"
+cache="$HOME/.cache/wallpaper"
+paleta="$state/quickshell/paleta.json"
+foot="$HOME/.config/foot/colors.ini"
+mkdir -p "$state/wallpaper" "$state/quickshell" "$cache"
 
-esperar() {   # espera hasta 5 s a que responda awww-daemon
+aviso() { echo "wall: $*" >&2; }
+
+# uno a la vez: si eliges varios seguidos, gana el último (los daemons no heredan el candado: 9>&-)
+exec 9> "$state/wallpaper/lock"
+flock 9
+
+es_video() {
+    case "$(printf %s "$1" | tr '[:upper:]' '[:lower:]')" in
+        *.mp4|*.webm|*.mkv|*.gif) return 0 ;;
+    esac
+    return 1
+}
+
+clave() {   # cambia si cambia el contenido o la fecha de cualquiera de los archivos
+    stat -L -c '%n %s %Y' -- "$@" 2>/dev/null | sha256sum | cut -c1-32
+}
+
+imagen_fija() {   # deja en $fija la imagen, o un cuadro del video
+    fija="$img"
+    es_video "$img" || return 0
+    fija="$cache/$(clave "$img").jpg"
+    [ -s "$fija" ] && return 0
+    for seg in 1 0; do   # al segundo 1 (el 0 suele ser negro); si dura menos, el primero
+        ffmpeg -nostdin -v quiet -y -ss "$seg" -i "$img" -frames:v 1 -q:v 2 "$fija.tmp.jpg" || true
+        if [ -s "$fija.tmp.jpg" ]; then mv -f "$fija.tmp.jpg" "$fija"; return 0; fi
+    done
+    rm -f "$fija.tmp.jpg"
+    return 1
+}
+
+# ---------- motores ----------
+# skwd-paper arranca y se cierra solo; "apply" espera a que el fondo ya se vea.
+# El overview de niri lleva su propia instancia (otro socket), que solo muestra una imagen con blur.
+skwd() { timeout 25 skwd-paper-v2 "$@" >/dev/null 9>&-; }
+skwd_overview() { SKWD_PAPER_V2_SOCKET="$XDG_RUNTIME_DIR/skwd-paper-overview/paper.sock" skwd "$@"; }
+
+awww_listo() {   # $1 namespace (o nada): arranca el daemon si hace falta y espera hasta 5 s
+    command -v awww-daemon >/dev/null || return 1
+    awww query ${1:+-n "$1"} >/dev/null 2>&1 && return 0
+    setsid -f awww-daemon ${1:+--namespace "$1"} >/dev/null 2>&1 9>&-
     i=0
-    until awww query "$@" >/dev/null 2>&1; do
+    until awww query ${1:+-n "$1"} >/dev/null 2>&1; do
         i=$((i + 1)); [ "$i" -lt 50 ] || return 1
         sleep 0.1
     done
 }
+awww_cerrar() {   # $1 namespace (o nada)
+    pgrep -x awww-daemon >/dev/null || return 0
+    awww kill ${1:+-n "$1"} >/dev/null 2>&1 || true
+}
 
+poner() {   # $1 = 1 con transición, 0 sin ella
+    if command -v skwd-paper-v2 >/dev/null; then
+        if [ "$1" = 1 ] && skwd apply '*' "$img" --mute true --effect random --duration-ms 1200; then
+            awww_cerrar; return 0
+        fi
+        if skwd apply '*' "$img" --mute true; then awww_cerrar; return 0; fi
+        skwd stop || true
+        aviso "skwd-paper falló; uso awww"
+    fi
+    imagen_fija && awww_listo || return 1
+    if [ "$1" = 1 ]; then
+        awww img --transition-type random --transition-fps 165 --transition-duration 1.2 "$fija"
+    else
+        awww img --transition-type none "$fija"
+    fi
+}
+
+poner_overview() {   # solo niri
+    [ -S "${NIRI_SOCKET:-}" ] || return 0
+    if command -v skwd-paper-v2 >/dev/null && imagen_fija; then
+        manifiesto=$(jq -nc --arg p "$fija" '{
+            assignments: [{outputs: ["*"], source: {kind: "static", path: $p}}],
+            replace_all: true,
+            policy: {surface: {namespace: "skwd-paper-backdrop", blur: 24, dim: 0}}}')
+        if skwd_overview apply --manifest "$manifiesto"; then awww_cerrar backdrop; return 0; fi
+        skwd_overview stop || true
+    fi
+    bg=/var/lib/sddm-isla/background.jpg   # la del login ya tiene blur
+    [ -f "$bg" ] && awww_listo backdrop || return 1
+    awww img -n backdrop --transition-type fade --transition-fps 165 "$bg"
+}
+
+# ---------- colores ----------
+colores() {   # guardados por fondo; se rehacen si cambia el fondo o la config de matugen
+    conf="$HOME/.config/matugen"
+    k="$cache/$(clave "$img" "$conf/config.toml" "$conf/templates/foot.ini")"
+    if [ ! -s "$k.json" ] || [ ! -s "$k.ini" ]; then
+        rm -f "$paleta"   # si algo falla, la isla se queda en blanco y negro
+        imagen_fija || return 1
+        # foot: contraste alto para leer; la isla: el color tal cual
+        matugen image "$fija" -m dark --source-color-index 0 --contrast 1 >/dev/null || return 1
+        matugen image "$fija" -m dark --source-color-index 0 --dry-run --json hex 2>/dev/null |
+            jq -ce '{acento: .colors.primary.default.color} | select(.acento)' > "$k.tmp" || return 1
+        cp "$foot" "$k.ini" || return 1
+        mv -f "$k.tmp" "$k.json"
+    else
+        cp "$k.ini" "$foot"
+    fi
+    cp "$k.json" "$paleta.tmp" && mv -f "$paleta.tmp" "$paleta"
+    "$HOME/.local/bin/foot-colors" || true
+}
+
+# ---------- restaurar ----------
 if [ "${1:-}" = "--restaurar" ]; then
     img=$(cat "$state/quickshell/wallpaper" 2>/dev/null || true)
     [ -f "$img" ] || img="$state/wallpaper/current.jpg"
     [ -f "$img" ] || exit 0
-    if esperar; then awww img --transition-type none "$img" || true; fi
-    bg=/var/lib/sddm-isla/background.jpg   # fondo del overview (solo niri tiene ese daemon)
-    if [ -f "$bg" ] && esperar -n backdrop; then awww img -n backdrop --transition-type none "$bg" || true; fi
+    poner 0 || aviso "no se pudo poner el fondo"
+    poner_overview || aviso "no se pudo poner el fondo del overview"
+    [ -s "$paleta" ] || colores || aviso "no se pudieron sacar los colores"
     exit 0
 fi
 
-img="$(realpath -s "$1")"   # -s: conservar la ruta por el enlace de ~/Pictures
-[ -f "$img" ] || { echo "wall: no existe $1" >&2; exit 1; }
-awww img --transition-type random --transition-fps 165 --transition-duration 1.2 "$img" ||
-    echo "wall: awww no está corriendo; guardo el fondo igual" >&2
-mkdir -p "$state/wallpaper" "$state/quickshell"
-magick "$img[0]" -resize '1920x1080^' -gravity center -extent 1920x1080 \
+# ---------- poner uno nuevo ----------
+[ -n "${1:-}" ] || { echo "uso: wall ARCHIVO | --restaurar" >&2; exit 2; }
+img="$(realpath -s -- "$1")"   # -s: conservar la ruta por el enlace de ~/Pictures
+[ -f "$img" ] || { aviso "no existe $1"; exit 1; }
+
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    poner 1 || aviso "ningún motor pudo mostrarlo; guardo el fondo igual"
+fi
+imagen_fija || { aviso "no se pudo leer $img"; exit 1; }
+magick "$fija[0]" -resize '1920x1080^' -gravity center -extent 1920x1080 \
     -quality 92 "$state/wallpaper/current.tmp.jpg"
 mv -f "$state/wallpaper/current.tmp.jpg" "$state/wallpaper/current.jpg"
 printf '%s\n' "$img" > "$state/quickshell/wallpaper"
-matugen image "$img" -m dark --source-color-index 0 --contrast 1
-"$HOME/.local/bin/foot-colors" || true
+colores || aviso "no se pudieron sacar los colores"
 "$HOME/.local/bin/sddm-wall" || true    # fondo del login
-awww img -n backdrop --transition-type fade --transition-fps 165 /var/lib/sddm-isla/background.jpg 2>/dev/null || true    # fondo del overview de niri (con blur)
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    poner_overview || aviso "no se pudo poner el fondo del overview"
+fi

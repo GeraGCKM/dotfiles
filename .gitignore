@@ -3,3 +3,8 @@
 instalar-*.log
 # generado por matugen al cambiar de wallpaper
 home/.config/foot/colors.ini
+# los wallpapers animados viven en ~/Videos/wallpapers, fuera del repo
+*.mp4
+*.webm
+*.mkv
+wallpapers/*.gif

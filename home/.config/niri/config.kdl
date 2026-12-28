@@ -90,7 +90,6 @@ screenshot-path "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
 
 // ===== Autoarranque =====
 spawn-at-startup "foot" "--server"
-spawn-at-startup "awww-daemon"
 
 // ===== Reglas de ventana =====
 // Esquinas rectas en todo
@@ -234,14 +233,14 @@ binds {
 
 spawn-at-startup "qs"
 
-// fondo del overview: segunda instancia de awww con el wallpaper con blur
-spawn-at-startup "awww-daemon" "--namespace" "backdrop"
+// fondo del overview: el wallpaper con blur (lo pone `wall`; awww solo si skwd-paper falla)
 layer-rule {
+    match namespace="^skwd-paper-backdrop$"
     match namespace="^awww-daemonbackdrop$"
     place-within-backdrop true
 }
 
-// poner el fondo guardado al entrar
+// poner el fondo guardado al entrar (arranca el motor que toque)
 spawn-sh-at-startup "~/.local/bin/wall --restaurar"
 
 // Fortnite: VRR (el monitor sigue los FPS del juego cuando baja de 165)

@@ -5,16 +5,16 @@ import Quickshell
 import Quickshell.Io
 import qs.config
 
-// Wallpapers: lista de la carpeta, miniaturas en caché, el actual, y aplicar (vía `wall`).
+// Wallpapers: lista de cada carpeta, miniaturas en caché, el actual, y aplicar (vía `wall`).
 Singleton {
     id: root
 
     readonly property string home: Quickshell.env("HOME")
-    readonly property string dir: Config.wallpapers.dir.replace(/^~/, home)
     readonly property string thumbDir: home + "/.cache/quickshell/thumbs"
     readonly property string statePath: home + "/.local/state/quickshell/wallpaper"
 
-    property var files: []
+    readonly property var sources: Config.wallpapers.sources
+    property var files: ({})           // id de la carpeta -> rutas
     property int thumbsRevision: 0     // sube al terminar de generar: las miniaturas se recargan
 
     // el actual lo escribe `wall`
@@ -29,46 +29,80 @@ Singleton {
         onFileChanged: reload()
     }
 
-    FolderListModel {
-        id: folder
-        folder: "file://" + root.dir
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp"]
-        caseSensitive: false
-        showDirs: false
-        sortField: FolderListModel.Name
-        onCountChanged: root.refresh()
-        onStatusChanged: root.refresh()
+    function dirOf(source) { return source.dir.replace(/^~/, home) }
+    function filesOf(id) { return files[id] ?? [] }
+    // carpeta donde está el actual (la primera si no está en ninguna)
+    function currentSource() {
+        return Math.max(0, sources.findIndex(s => filesOf(s.id).includes(current)))
     }
 
-    function refresh() {
-        if (folder.status !== FolderListModel.Ready) return
+    // las carpetas tienen que existir antes: con una que no existe, FolderListModel lista otra
+    property bool dirsReady: false
+    Process {
+        running: true
+        command: ["mkdir", "-p", "--"].concat(root.sources.map(s => root.dirOf(s)))
+        onExited: root.dirsReady = true
+    }
+
+    Instantiator {
+        model: root.dirsReady ? root.sources : []
+        delegate: FolderListModel {
+            id: folderModel
+            required property var modelData
+            folder: "file://" + root.dirOf(modelData)
+            nameFilters: modelData.types.map(t => "*." + t)
+            caseSensitive: false
+            showDirs: false
+            sortField: FolderListModel.Name
+            onCountChanged: root.refresh(folderModel)
+            onStatusChanged: root.refresh(folderModel)
+        }
+    }
+
+    function refresh(model) {
+        if (model.status !== FolderListModel.Ready) return
+        const dir = dirOf(model.modelData) + "/"
         const list = []
-        for (let i = 0; i < folder.count; i++) list.push(folder.get(i, "filePath"))
-        files = list
+        for (let i = 0; i < model.count; i++) {
+            const path = model.get(i, "filePath")
+            if (path.startsWith(dir)) list.push(path)
+        }
+        files = Object.assign({}, files, { [model.modelData.id]: list })
         ensureThumbs()
     }
 
     // la consulta ?r= no afecta al archivo local, pero obliga a recargar la imagen
     function thumbFor(path) {
-        return "file://" + thumbDir + "/" + path.split("/").pop() + ".jpg?r=" + thumbsRevision
+        const id = sources.find(s => path.startsWith(dirOf(s) + "/"))?.id ?? ""
+        return "file://" + thumbDir + "/" + id + "/" + encodeURIComponent(path.split("/").pop()) + ".jpg?r=" + thumbsRevision
     }
 
-    // genera solo las miniaturas que faltan o están viejas
+    // genera solo las miniaturas que faltan o están viejas (de un video, un cuadro)
     Process {
         id: thumbs
         command: ["sh", "-c", `
-            dir="$1"; out="$2"; size="$3"
-            mkdir -p "$out"
-            for f in "$dir"/*; do
-                case "$(printf %s "$f" | tr A-Z a-z)" in
-                    *.png|*.jpg|*.jpeg|*.webp) ;;
-                    *) continue ;;
-                esac
-                t="$out/$(basename "$f").jpg"
-                [ -f "$t" ] && [ "$t" -nt "$f" ] && continue
-                magick "$f[0]" -thumbnail "$size^" -gravity center -extent "$size" -quality 85 "$t"
+            size="$1"; w="\${size%x*}"; h="\${size#*x}"; shift
+            while [ "$#" -ge 2 ]; do
+                dir="$1"; out="$2"; shift 2
+                mkdir -p "$out"
+                for f in "$dir"/*; do
+                    [ -f "$f" ] || continue
+                    t="$out/\${f##*/}.jpg"
+                    [ -f "$t" ] && [ "$t" -nt "$f" ] && continue
+                    case "$(printf %s "$f" | tr A-Z a-z)" in
+                        *.png|*.jpg|*.jpeg|*.webp)
+                            magick "$f[0]" -thumbnail "$size^" -gravity center -extent "$size" -quality 85 "$t" ;;
+                        *.mp4|*.webm|*.mkv|*.gif)
+                            for s in 1 0; do
+                                ffmpeg -nostdin -v quiet -y -ss "$s" -i "$f" -frames:v 1 -q:v 3 \
+                                    -vf "scale=$w:$h:force_original_aspect_ratio=increase,crop=$w:$h" "$t"
+                                [ -s "$t" ] && break
+                            done ;;
+                    esac
+                done
             done`,
-            "sh", root.dir, root.thumbDir, Config.wallpapers.thumbSize]
+            "sh", Config.wallpapers.thumbSize]
+            .concat(...root.sources.map(s => [root.dirOf(s), root.thumbDir + "/" + s.id]))
         onExited: root.thumbsRevision++
     }
 

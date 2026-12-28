@@ -74,7 +74,7 @@ Item {
                 height: Config.overview.cardHeight
                 radius: Config.island.radius
                 clip: true
-                color: active ? Colors.surfaceActive : highlighted ? Colors.surfaceHover : Colors.surface
+                color: active ? Colors.selection : highlighted ? Colors.surfaceHover : Colors.surface
                 border.width: active ? 1 : 0
                 border.color: Colors.border
                 Behavior on color { ColorAnimation { duration: 120 } }

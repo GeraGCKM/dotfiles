@@ -61,8 +61,19 @@ No toca el firewall, los kernels, el cargador de arranque, Secure Boot ni snappe
 
 ## Wallpapers
 
-Viven en `wallpapers/`, y `~/Pictures/wallpapers` es un enlace a esa carpeta. El selector de la isla
-los muestra y `dots guardar` los sube en un commit aparte, solo cuando cambian (máximo 50 MB por archivo).
+El selector de la isla tiene una pestaña por carpeta (se configuran en `quickshell/config/Config.qml`):
+
+| Pestaña | Carpeta | ¿En el repo? |
+|---|---|---|
+| Imágenes | `~/Pictures/wallpapers`, enlace a `wallpapers/` | Sí: `dots guardar` las sube en un commit aparte (máximo 50 MB por archivo) |
+| Animados (mp4, webm, mkv, gif) | `~/Videos/wallpapers` | No: solo los enlaces, en `wallpapers/animados.txt` |
+
+En el selector: `←`/`→` elige, `Enter` aplica, `Tab` cambia de pestaña y `C` alterna entre color y
+blanco y negro.
+
+`wall ARCHIVO` pone el fondo con [skwd-paper](https://github.com/liixini/skwd-paper), tanto imágenes
+como videos (sin sonido). Si falta o falla, usa `awww`; de un video muestra un cuadro fijo. Después,
+matugen saca los colores de foot y el acento de la isla, una sola vez por fondo.
 
 Las imágenes no son mías: el crédito es de sus autores (ver `wallpapers/README.md`).
 
@@ -73,7 +84,7 @@ Las imágenes no son mías: el crédito es de sus autores (ver `wallpapers/READM
 | `home/` | configs, enlazadas en `~` con Stow (`.config/niri`, `hypr`, `quickshell`, `foot`, `matugen`, `fontconfig`, `zed`, `micro`, `.local/bin`, `.zshrc`, tema de SDDM) |
 | `system/` | archivos de `/etc` (SDDM, weston del login) y ajustes de GTK |
 | `paquetes/` | listas de paquetes (repos y AUR); `excluir.txt` es lo que nunca se anota |
-| `wallpapers/` | fondos de pantalla |
+| `wallpapers/` | fondos de pantalla y enlaces de los animados |
 
 ## Mantenerlo al día
 

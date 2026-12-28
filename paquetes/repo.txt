@@ -14,6 +14,7 @@ discord
 epic-games-launcher-bin
 eza
 fd
+ffmpeg
 ffmpegthumbnailer
 foot
 fzf

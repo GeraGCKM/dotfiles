@@ -3,7 +3,7 @@ import Quickshell
 import qs.config
 import qs.services
 
-// activo = píldora blanca; con ventanas = blanco tenue; vacío = apenas visible;
+// activo = píldora con el acento; con ventanas = blanco tenue; vacío = apenas visible;
 // urgente = parpadea
 Row {
     id: root
@@ -29,7 +29,8 @@ Row {
             height: Config.workspaces.size
             radius: height / 2
             color: !ws ? "transparent"
-                 : ws.active || urgent ? Colors.foreground
+                 : urgent ? Colors.foreground
+                 : ws.active ? Colors.accent
                  : ws.windows > 0 ? Colors.foregroundDim
                  : Colors.foregroundFaint
             opacity: urgent ? pulse : 1
