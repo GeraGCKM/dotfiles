@@ -105,7 +105,6 @@ Singleton {
         readonly property int suggestDelay: 500  // ms sin escribir antes de mostrar las apps más usadas
 
         // profundidad
-        readonly property real dim: 0.18         // cuánto se oscurece el resto de la pantalla
         readonly property real shadowOpacity: 0.4
         readonly property int shadowBlur: 36
         readonly property int shadowOffset: 8

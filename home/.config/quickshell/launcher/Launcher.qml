@@ -149,7 +149,7 @@ PanelWindow {
         onClicked: root.closeLauncher()
     }
 
-    // ---------- profundidad: sombra y pantalla oscurecida ----------
+    // ---------- profundidad: sombra ----------
     // en cuatro tiras alrededor de la caja: debajo de ella solo queda el blur
     Outside { box: box; shown: root.shown; width: parent.width; height: box.y }
     Outside { box: box; shown: root.shown; y: box.y + box.height; width: parent.width; height: parent.height - y }
