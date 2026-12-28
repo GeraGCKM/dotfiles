@@ -8,7 +8,7 @@ blue    = { color = "#61afef", blend = true }
 magenta = { color = "#c678dd", blend = true }
 cyan    = { color = "#56b6c2", blend = true }
 
-# matugen solo genera los 16 colores ANSI de foot; todo lo demás es blanco y negro fijo
+# matugen solo genera los 16 colores ANSI de foot; el acento de la isla lo saca `wall`; hyprlock y el login son blanco y negro fijo
 [templates.foot]
 input_path = '~/.config/matugen/templates/foot.ini'
 output_path = '~/.config/foot/colors.ini'

@@ -11,7 +11,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         width: Config.music.compactCover
         height: width
-        radius: Math.min(Config.island.radius, width / 2)
+        radius: Math.min(Config.style.cardRadius, width / 2)
         color: Colors.surface
         visible: Media.hasPlayer
 

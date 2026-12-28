@@ -10,6 +10,8 @@ Singleton {
         // cuánto color del wallpaper toma cada cosa (en blanco y negro no se usan)
         readonly property real backgroundTint: 0.07   // el negro
         readonly property real foregroundTint: 0.06   // el texto
+        // esquinas de tarjetas, miniaturas y botones de la isla (0 = recto)
+        readonly property int cardRadius: 0
     }
 
     readonly property QtObject island: QtObject {
@@ -17,15 +19,13 @@ Singleton {
         readonly property int margin: 0          // distancia al borde de arriba (0 = pegada)
         readonly property int height: 22         // alto en reposo
         readonly property int padding: 10        // espacio interno a los lados
-        readonly property int radius: 0          // esquinas de lo de adentro: tarjetas, miniaturas (0 = recto)
         // esquinas de la isla, una por una (0 = recta); valen para todos sus menús. Máximo: mitad de `height`
         readonly property int topLeftRadius: 0
         readonly property int topRightRadius: 0
         readonly property int bottomLeftRadius: 9
         readonly property int bottomRightRadius: 9
         readonly property int borderWidth: 0     // borde de la isla (0 = sin borde)
-        readonly property int canvasWidth: 600   // lienzo transparente de la ventana (mínimo)
-        readonly property int canvasHeight: 500  // cabe la vista expandida más alta
+        readonly property int canvasHeight: 500  // alto del lienzo transparente: cabe la vista expandida más alta
 
         // secciones, de izquierda a derecha; "home" es a la que siempre regresa
         readonly property var sections: ["music", "clock", "notifications", "wallpapers", "session"]
@@ -94,7 +94,7 @@ Singleton {
         readonly property int cardWidth: 104
         readonly property int cardHeight: 72
         readonly property int spacing: 8
-        readonly property int maxWidth: 560     // cabe en el lienzo (600) con el padding
+        readonly property int maxWidth: 560     // ancho máximo de la cuadrícula (lo demás baja de fila)
         readonly property int iconSize: 22
     }
 
@@ -139,9 +139,9 @@ Singleton {
             { id: "imagenes", label: "Imágenes", dir: "~/Pictures/wallpapers", types: ["png", "jpg", "jpeg", "webp"] },
             { id: "animados", label: "Animados", dir: "~/Videos/wallpapers",   types: ["mp4", "webm", "mkv", "gif"], video: true }
         ]
-        readonly property string thumbSize: "384x216"   // miniaturas en caché
         readonly property int thumbWidth: 192
         readonly property int thumbHeight: 108
+        readonly property string thumbSize: (thumbWidth * 2) + "x" + (thumbHeight * 2)   // miniaturas en caché
         readonly property int spacing: 10
         // modos de color de matugen, en el orden en que los recorre el selector
         readonly property var colorModes: [

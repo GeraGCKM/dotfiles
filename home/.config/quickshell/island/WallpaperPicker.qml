@@ -155,7 +155,7 @@ Item {
             ClippingRectangle {
                 width: root.tw
                 height: root.th
-                radius: Config.island.radius
+                radius: Config.style.cardRadius
                 color: Colors.surface
                 scale: cell.highlighted ? 1.0 : 0.94
                 opacity: cell.highlighted || cell.isCurrent ? 1 : 0.65
@@ -178,7 +178,7 @@ Item {
                 anchors.bottom: parent.bottom
                 width: 24
                 height: 3
-                radius: Math.min(Config.island.radius, height / 2)
+                radius: Math.min(Config.style.cardRadius, height / 2)
                 color: Colors.accent
                 visible: cell.isCurrent
             }

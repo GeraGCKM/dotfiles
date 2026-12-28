@@ -52,7 +52,7 @@ Item {
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
         height: Config.osd.barHeight
-        radius: Math.min(Config.island.radius, height / 2)
+        radius: Math.min(Config.style.cardRadius, height / 2)
         color: Colors.border
 
         Rectangle {

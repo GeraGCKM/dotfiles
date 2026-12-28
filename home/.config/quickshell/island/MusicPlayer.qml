@@ -38,7 +38,7 @@ Item {
         ClippingRectangle {
             width: Config.music.coverSize
             height: width
-            radius: Config.island.radius
+            radius: Config.style.cardRadius
             color: Colors.surface
 
             Text {
@@ -117,7 +117,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width
                         height: 4
-                        radius: Math.min(Config.island.radius, height / 2)
+                        radius: Math.min(Config.style.cardRadius, height / 2)
                         color: Colors.border
 
                         Rectangle {

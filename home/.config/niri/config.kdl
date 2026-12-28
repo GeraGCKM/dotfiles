@@ -48,16 +48,12 @@ layout {
         proportion 0.66667
     }
 
-    // Monocromático; luego matugen pone el acento
+    // Sin bordes
     focus-ring {
         off
     }
     border {
         off
-        width 1
-        active-color "#ffffffcc"
-        inactive-color "#ffffff1a"
-        urgent-color "#ffffff"
     }
 
     insert-hint {
@@ -90,6 +86,9 @@ screenshot-path "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
 
 // ===== Autoarranque =====
 spawn-at-startup "foot" "--server"
+spawn-at-startup "qs"
+// el fondo guardado (arranca el motor que toque)
+spawn-sh-at-startup "~/.local/bin/wall --restaurar"
 
 // ===== Reglas de ventana =====
 // Esquinas apenas redondeadas en todo
@@ -113,9 +112,10 @@ window-rule {
     opacity 0.9
 }
 
-// VRR solo en juegos de Steam
+// VRR solo en juegos de Steam y Fortnite (el monitor sigue los FPS del juego cuando baja de 165)
 window-rule {
     match app-id="^steam_app_"
+    match app-id=r#"^fortniteclient-win64-shipping\.exe$"#
     variable-refresh-rate true
 }
 
@@ -155,7 +155,6 @@ binds {
     Mod+N { spawn "qs" "ipc" "call" "island" "toggle" "notifications"; }
     Mod+Space { spawn "qs" "ipc" "call" "launcher" "toggle"; }
     Mod+Alt+L hotkey-overlay-title="Bloquear" { spawn "loginctl" "lock-session"; }
-    // Mod+Space -> launcher en QS (después)
 
     Mod+Shift+Slash { show-hotkey-overlay; }
     Mod+Q repeat=false { close-window; }
@@ -236,8 +235,7 @@ binds {
     Mod+Shift+P hotkey-overlay-title="Apagar los monitores" { spawn-sh "~/.local/bin/monitors off"; }
 }
 
-spawn-at-startup "qs"
-
+// ===== Capas =====
 // isla y launcher: el blur muestra lo que hay detrás (ventanas incluidas), no solo el wallpaper
 layer-rule {
     match namespace="^qs-(island|launcher)$"
@@ -251,13 +249,4 @@ layer-rule {
     match namespace="^skwd-paper-backdrop$"
     match namespace="^awww-daemonbackdrop$"
     place-within-backdrop true
-}
-
-// poner el fondo guardado al entrar (arranca el motor que toque)
-spawn-sh-at-startup "~/.local/bin/wall --restaurar"
-
-// Fortnite: VRR (el monitor sigue los FPS del juego cuando baja de 165)
-window-rule {
-    match app-id=r#"^fortniteclient-win64-shipping\.exe$"#
-    variable-refresh-rate true
 }

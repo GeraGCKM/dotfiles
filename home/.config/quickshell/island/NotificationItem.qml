@@ -8,7 +8,7 @@ Rectangle {
     readonly property var n: notification
 
     implicitHeight: row.implicitHeight + Config.center.itemPadding * 2
-    radius: Config.island.radius
+    radius: Config.style.cardRadius
     color: hover.hovered ? Colors.surfaceHover : Colors.surface
     Behavior on color { ColorAnimation { duration: Config.anim.hover } }
 

@@ -15,8 +15,7 @@ PanelWindow {
 
     // lienzo fijo, donde cabe la vista más grande: cambiarle el tamaño al abrir la hacía parpadear.
     // Lo transparente no estorba: los clics (mask) y el blur solo cuentan sobre la cápsula.
-    implicitWidth: Math.max(Config.island.canvasWidth,
-        Math.max(Config.wallpapers.maxWidth, Config.overview.maxWidth) + Config.center.padding * 2 + 40)
+    implicitWidth: Math.max(Config.wallpapers.maxWidth, Config.overview.maxWidth) + Config.center.padding * 2 + 40
     implicitHeight: Config.island.canvasHeight
     color: "transparent"
 

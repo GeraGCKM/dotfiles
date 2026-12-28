@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
+import qs.config
 
 // Servidor de notificaciones + cola de popups. Quickshell ES el demonio (no mako).
 Singleton {
@@ -56,7 +57,7 @@ Singleton {
 
     function timeOf(n) {
         const t = n ? times[n.id] : null
-        return t ? Qt.formatTime(t, "HH:mm") : ""
+        return t ? Qt.formatTime(t, Config.clock.timeFormat) : ""
     }
 
     function snapshot(n) {

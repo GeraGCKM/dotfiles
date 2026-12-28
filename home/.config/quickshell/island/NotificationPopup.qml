@@ -86,7 +86,7 @@ Item {
                         required property var modelData
                         height: Config.notifs.actionHeight
                         width: label.implicitWidth + 20
-                        radius: Math.min(Config.island.radius, height / 2)
+                        radius: Math.min(Config.style.cardRadius, height / 2)
                         color: actionMouse.containsMouse ? Colors.surfaceActive : Colors.surface
                         Behavior on color { ColorAnimation { duration: Config.anim.hover } }
 

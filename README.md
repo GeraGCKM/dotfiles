@@ -3,7 +3,7 @@
 Mi escritorio en CachyOS: **niri** (principal) y **Hyprland**, con un shell propio en
 **Quickshell** (isla dinámica, launcher, notificaciones, menú de sesión), **foot**,
 **hypridle + hyprlock** y un tema de **SDDM** propio. Estilo cristal en blanco y negro,
-todo recto, sin bordes.
+con esquinas apenas redondeadas.
 
 ## Instalar (en un CachyOS mínimo, sin escritorio)
 
@@ -39,7 +39,7 @@ No toca el firewall, los kernels, el cargador de arranque, Secure Boot ni snappe
 | `Super+B` / `Z` / `E` | Helium / Zed / Nautilus | Igual |
 | `Super+Alt+E` | yazi | Igual |
 | `Super+N` | Notificaciones | Igual |
-| `Super+O` | Vista general | Reloj de la isla |
+| `Super+O` | Vista general | Vista de workspaces en la isla |
 | `Super+Q` | Cerrar ventana | Igual |
 | `Super+H/J/K/L` o flechas | Mover el foco | Igual |
 | `Super+Ctrl+H/J/K/L` | Mover la ventana o columna | Mover la ventana |
@@ -97,7 +97,7 @@ Las imágenes no son mías: el crédito es de sus autores (ver `wallpapers/READM
 
 | Carpeta | Qué es |
 |---|---|
-| `home/` | configs, enlazadas en `~` con Stow (`.config/niri`, `hypr`, `quickshell`, `foot`, `matugen`, `fontconfig`, `zed`, `micro`, `.local/bin`, `.zshrc`, tema de SDDM) |
+| `home/` | configs, enlazadas en `~` con Stow (`.config/niri`, `hypr`, `quickshell`, `foot`, `matugen`, `fontconfig`, `mpv`, `btop`, `atuin`, `zed`, `micro`, `.local/bin`, `.zshrc`, scripts de Nautilus, tema de SDDM) |
 | `system/` | archivos de `/etc` (SDDM, weston del login) y ajustes de GTK |
 | `paquetes/` | listas de paquetes (repos y AUR); `excluir.txt` es lo que nunca se anota |
 | `wallpapers/` | fondos de pantalla y enlaces de los animados |

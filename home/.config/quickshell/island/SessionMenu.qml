@@ -81,7 +81,7 @@ Item {
 
                 width: root.cw
                 height: Config.session.cardHeight
-                radius: Config.island.radius
+                radius: Config.style.cardRadius
                 color: isArmed ? Colors.selection : highlighted ? Colors.surfaceHover : Colors.surface
                 border.width: isArmed ? 1 : 0
                 border.color: Colors.border

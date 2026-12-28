@@ -72,7 +72,7 @@ Item {
 
                 width: root.cardW
                 height: Config.overview.cardHeight
-                radius: Config.island.radius
+                radius: Config.style.cardRadius
                 clip: true
                 color: active ? Colors.selection : highlighted ? Colors.surfaceHover : Colors.surface
                 border.width: active ? 1 : 0

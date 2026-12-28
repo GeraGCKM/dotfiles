@@ -42,7 +42,7 @@ Item {
             visible: Notifs.count > 0
             height: 24
             width: clearLabel.implicitWidth + 20
-            radius: Math.min(Config.island.radius, height / 2)
+            radius: Math.min(Config.style.cardRadius, height / 2)
             color: clearMouse.containsMouse ? Colors.surfaceActive : Colors.surface
             Behavior on color { ColorAnimation { duration: Config.anim.hover } }
 
