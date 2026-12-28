@@ -21,7 +21,7 @@ Al terminar, reiniciar.
 - si un paquete ya no existe o cambió de nombre, pregunta qué hacer con ese y sigue con los demás;
   lo que se salte o falle queda en `~/.local/state/dotfiles/pendientes`;
 - enlaza las configs con GNU Stow (lo que estorbe lo respalda en `~/.dotfiles-respaldo-FECHA`);
-- deja Helium como app predeterminada para PDF, imágenes y enlaces web, y mpv para los videos;
+- deja Helium como app predeterminada para PDF, imágenes y enlaces web, y mpv (con ModernZ) para los videos;
 - enlaza los wallpapers, copia los archivos del sistema, activa servicios (SDDM, SSH, NetworkManager),
   pone zsh, el fondo inicial y el tema del login;
 - deja un log en `instalar-FECHA.log`. Se puede correr varias veces (`~/dotfiles/instalar.sh`).
