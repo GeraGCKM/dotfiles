@@ -341,7 +341,7 @@ PanelWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             width: Config.launcher.iconSize
                             height: width
-                            source: !row.near ? "" : row.app ? Apps.iconOf(row.app) : Files.iconOf(row.file)
+                            source: !row.near ? "" : row.app ? Apps.iconOf(row.app) : row.file ? Files.iconOf(row.file) : ""
                             sourceSize: Qt.size(width, height)
                             asynchronous: true
                         }
@@ -353,7 +353,7 @@ PanelWindow {
                             width: Math.min(implicitWidth, row.width - x - 8)
                             textFormat: Text.PlainText
                             elide: Text.ElideMiddle
-                            text: row.app ? row.app.name : row.file.name
+                            text: row.app?.name ?? row.file?.name ?? ""
                             color: row.current ? Colors.foreground : Colors.foregroundDim
                             font.family: Config.font.family
                             font.pixelSize: Config.font.size
@@ -367,7 +367,7 @@ PanelWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: width > 20
                             textFormat: Text.PlainText
-                            text: row.app ? row.app.genericName : row.file.dir
+                            text: row.app?.genericName ?? row.file?.dir ?? ""
                             elide: row.app ? Text.ElideRight : Text.ElideMiddle
                             color: Colors.foregroundFaint
                             font.family: Config.font.family
