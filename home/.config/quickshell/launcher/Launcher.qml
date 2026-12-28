@@ -37,9 +37,20 @@ PanelWindow {
     mask: opened ? null : noInput                         // al cerrar, los clics ya pasan de largo
     Region { id: noInput }
 
-    BackgroundEffect.blurRegion: Region {
-        item: box
-        radius: Config.launcher.radius
+    // blur por dentro del borde: el borde es translúcido y con blur debajo se ve como si asomara
+    // (con esquinas redondeadas y sin borde, igual 1 px hacia adentro, como la isla)
+    readonly property int blurInset: Math.max(Config.launcher.borderWidth, Config.launcher.radius > 0 ? 1 : 0)
+    // se quita en cuanto la caja se está desvaneciendo, y al abrir llega cuando ya casi es sólida:
+    // más abajo se vería un rectángulo difuminado sin caja; con la caja aún oscura el salto se nota menos
+    readonly property bool blurred: fade >= 0.75
+    BackgroundEffect.blurRegion: blurred ? blurArea : null
+    Region {
+        id: blurArea
+        x: box.x + root.blurInset
+        y: box.y + root.blurInset
+        width: box.width - root.blurInset * 2
+        height: box.height - root.blurInset * 2
+        radius: Math.max(0, Config.launcher.radius - root.blurInset)
     }
 
     // ---------- estado ----------
