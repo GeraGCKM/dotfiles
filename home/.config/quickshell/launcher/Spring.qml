@@ -25,8 +25,9 @@ QtObject {
 
     function step(dt) {
         if (dt <= 0) return
-        const a = damping * speed
-        const w = speed * Math.sqrt(1 - damping * damping)
+        const z = Math.min(damping, 0.999)      // con 1 exacto se dividiría entre cero
+        const a = z * speed
+        const w = speed * Math.sqrt(1 - z * z)
         const d = value - target
         const b = (velocity + a * d) / w
         const e = Math.exp(-a * dt), c = Math.cos(w * dt), s = Math.sin(w * dt)
