@@ -35,6 +35,7 @@ libnotify
 matugen
 mesa-utils
 micro
+mpv
 nautilus
 networkmanager
 niri
