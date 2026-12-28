@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
 import qs.services
+import qs.components
 
 // Launcher: solo la barra; crece al escribir (o tras un momento, con las apps más usadas).
 // Se abre en el monitor con foco. Apps primero, archivos debajo.

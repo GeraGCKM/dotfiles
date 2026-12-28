@@ -85,7 +85,7 @@ Item {
                 color: isArmed ? Colors.selection : highlighted ? Colors.surfaceHover : Colors.surface
                 border.width: isArmed ? 1 : 0
                 border.color: Colors.border
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Config.anim.hover } }
 
                 HoverHandler { onHoveredChanged: if (hovered) root.selected = card.index }
                 MouseArea {
@@ -101,7 +101,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: card.modelData.icon
                         color: card.highlighted || card.isArmed ? Colors.foreground : Colors.foregroundDim
-                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Behavior on color { ColorAnimation { duration: Config.anim.hover } }
                         font.family: Config.font.family
                         font.pixelSize: Config.session.iconSize
                         scale: card.isArmed ? 1.15 : 1

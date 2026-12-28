@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: row.implicitHeight + Config.center.itemPadding * 2
     radius: Config.island.radius
     color: hover.hovered ? Colors.surfaceHover : Colors.surface
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: Config.anim.hover } }
 
     HoverHandler { id: hover }
 
@@ -100,7 +100,7 @@ Rectangle {
         text: "󰅖"
         color: closeMouse.containsMouse ? Colors.foreground : Colors.foregroundDim
         opacity: hover.hovered ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 120 } }
+        Behavior on opacity { NumberAnimation { duration: Config.anim.hover } }
         font.family: Config.font.family
         font.pixelSize: Config.font.size
         MouseArea {

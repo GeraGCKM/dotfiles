@@ -77,7 +77,7 @@ Item {
                 color: active ? Colors.selection : highlighted ? Colors.surfaceHover : Colors.surface
                 border.width: active ? 1 : 0
                 border.color: Colors.border
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Config.anim.hover } }
 
                 HoverHandler {
                     id: hover

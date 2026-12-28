@@ -180,12 +180,13 @@ Singleton {
     // animación: resorte para la forma (con poco rebote), curva suave para el contenido
     readonly property QtObject anim: QtObject {
         // isla: tamaño (resorte) y cambio de contenido (fundido)
-        readonly property int springDuration: 340    // ms: más bajo = más rápido
-        readonly property real springBounce: 0.12    // 0 = sin rebote; aquí casi no se nota
+        readonly property real springSpeed: 18.5     // más alto = más rápido
+        readonly property real springDamping: 0.88   // 1 = sin rebote; aquí casi no se nota
         readonly property int fadeIn: 200
         readonly property int fadeOut: 150
         readonly property int contentDuration: 260   // ms: contenido que se desliza entre secciones
         readonly property int textDuration: 260      // ms: texto que cambia (sube y entra el nuevo)
+        readonly property int hover: 120             // ms: al pasar el mouse
         readonly property int colorDuration: 600     // ms: colores al cambiar de wallpaper
     }
 

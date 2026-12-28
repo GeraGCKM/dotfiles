@@ -44,7 +44,7 @@ Item {
             width: clearLabel.implicitWidth + 20
             radius: Math.min(Config.island.radius, height / 2)
             color: clearMouse.containsMouse ? Colors.surfaceActive : Colors.surface
-            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on color { ColorAnimation { duration: Config.anim.hover } }
 
             Text {
                 id: clearLabel
