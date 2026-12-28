@@ -124,7 +124,7 @@ else curl -fsSL https://claude.ai/install.sh | bash || aviso "No se pudo instala
 
 paso "Enlazando configs (lo que estorbe se respalda)"
 # carpetas que NO se enlazan completas (otros programas escriben en ellas)
-mkdir -p ~/.config/zed ~/.config/micro ~/.config/gtk-4.0 ~/.local/bin ~/.local/share/applications \
+mkdir -p ~/.config/zed ~/.config/micro ~/.local/bin ~/.local/share/applications \
     ~/.local/share/nautilus/scripts
 respaldar() {
     local rel=$1 dest="$HOME/$1"
@@ -138,7 +138,7 @@ shopt -s dotglob nullglob
 for e in *; do case $e in .config|.local) ;; *) respaldar "$e" ;; esac; done
 for e in .config/* .local/bin/* .local/share/*; do
     case $e in
-        .config/zed|.config/micro|.config/gtk-4.0|.local/share/applications|.local/share/nautilus)   # archivo por archivo
+        .config/zed|.config/micro|.local/share/applications|.local/share/nautilus)   # archivo por archivo
             while IFS= read -r u; do respaldar "$u"; done < <(find "$e" ! -type d) ;;
         *) respaldar "$e" ;;
     esac

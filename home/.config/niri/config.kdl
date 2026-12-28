@@ -99,7 +99,7 @@ window-rule {
     draw-border-with-background false
 }
 
-// Blur detrás de foot y Nautilus (la transparencia la ponen foot y gtk-4.0/gtk.css)
+// Blur detrás de foot y Nautilus (la transparencia la pone foot; la de Nautilus, la regla de abajo)
 window-rule {
     match app-id="^foot$"
     match app-id=r#"^org\.gnome\.Nautilus$"#
@@ -107,6 +107,10 @@ window-rule {
         xray true
         blur true
     }
+}
+window-rule {
+    match app-id=r#"^org\.gnome\.Nautilus$"#
+    opacity 0.9
 }
 
 // VRR solo en juegos de Steam

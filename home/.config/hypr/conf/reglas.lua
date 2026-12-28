@@ -24,3 +24,6 @@ hl.window_rule({
     match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
     no_focus = true,
 })
+
+-- Nautilus translúcido (el blur global ya está activo)
+hl.window_rule({ name = "nautilus-translucido", match = { class = "^org\\.gnome\\.Nautilus$" }, opacity = "0.9" })

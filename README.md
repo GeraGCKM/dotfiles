@@ -68,8 +68,7 @@ escribir salen primero las apps y debajo los archivos, buscados por nombre con `
 
 ## Nautilus
 
-`gtk-4.0/gtk.css` lo deja translúcido, en grises y más compacto (se ve al volver a abrirlo:
-`nautilus -q`). Con archivos o carpetas seleccionados, el clic derecho trae en `Scripts` «Poner de
+Sin CSS ni temas: la transparencia y el blur los pone el compositor. Con archivos o carpetas seleccionados, el clic derecho trae en `Scripts` «Poner de
 wallpaper» y «Abrir foot aquí». `instalar.sh` pone la vista de lista con carpetas desplegables y
 miniaturas de imágenes de hasta 200 MB (las de video no tienen límite).
 
