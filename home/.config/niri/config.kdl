@@ -74,7 +74,7 @@ prefer-no-csd
 // Cursor igual en niri y en las apps
 cursor {
     xcursor-theme "Bibata-Modern-Classic"
-    xcursor-size 24
+    xcursor-size 20
 }
 
 // Apps Qt toman el tema de GTK

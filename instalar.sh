@@ -155,17 +155,22 @@ xdg-mime default helium.desktop application/pdf image/png image/jpeg image/webp 
 xdg-mime default mpv.desktop video/mp4 video/webm video/x-matroska video/quicktime video/x-msvideo ||
     aviso "No se pudo poner mpv para los videos."
 
-paso "Nautilus"
+paso "Aspecto de las apps y Nautilus"
 ajustar=(gsettings set)
 [ -n "${WAYLAND_DISPLAY:-}" ] || ajustar=(dbus-run-session -- "${ajustar[@]}")
 while read -r esquema clave valor; do
-    "${ajustar[@]}" "org.gnome.nautilus.$esquema" "$clave" "$valor" </dev/null ||
-        aviso "No se pudo ajustar $clave de Nautilus."
+    "${ajustar[@]}" "org.gnome.$esquema" "$clave" "$valor" </dev/null ||
+        aviso "No se pudo ajustar $clave."
 done <<'EOF'
-preferences default-folder-viewer list-view
-preferences thumbnail-limit 200
-list-view use-tree-view true
-list-view default-zoom-level medium
+desktop.interface color-scheme prefer-dark
+desktop.interface gtk-theme adw-gtk3-dark
+desktop.interface icon-theme Papirus-Dark
+desktop.interface cursor-theme Bibata-Modern-Classic
+desktop.interface cursor-size 20
+nautilus.preferences default-folder-viewer list-view
+nautilus.preferences thumbnail-limit 200
+nautilus.list-view use-tree-view true
+nautilus.list-view default-zoom-level medium
 EOF
 
 paso "Wallpapers"
