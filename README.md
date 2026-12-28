@@ -7,13 +7,13 @@ todo recto, sin bordes.
 
 ## Instalar (en un CachyOS mínimo, sin escritorio)
 
-Desde la TTY, con tu usuario (no root) y con internet:
+Desde la TTY, con un usuario normal (no root) y con internet:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/GeraGCKM/dotfiles/main/install.sh | bash
 ```
 
-Y al terminar, reiniciar.
+Al terminar, reiniciar.
 
 `install.sh` instala git, clona el repo en `~/dotfiles` (o lo actualiza) y corre `instalar.sh`, que:
 - pide la contraseña de sudo una vez y actualiza el sistema;
@@ -31,11 +31,10 @@ Para que el respaldo diario suba a GitHub: `gh auth login && gh auth setup-git`.
 
 ## Wallpapers
 
-Viven en `wallpapers/` y `~/Pictures/wallpapers` es un enlace a esa carpeta: lo que guardes ahí
-aparece en el selector de la isla y `dots guardar` lo sube en un commit aparte (`wallpapers: FECHA`).
-Si ya tenías una carpeta propia, el instalador la junta (sin sobrescribir) y respalda la original.
+Viven en `wallpapers/`, y `~/Pictures/wallpapers` es un enlace a esa carpeta. El selector de la isla
+los muestra y `dots guardar` los sube en un commit aparte, solo cuando cambian (máximo 50 MB por archivo).
+
 Las imágenes no son mías: el crédito es de sus autores (ver `wallpapers/README.md`).
-No se suben archivos de más de 50 MB. El repo es público: no metas ahí fotos personales.
 
 ## Estructura
 
@@ -71,7 +70,6 @@ Es temporal: cuando los repos saquen una versión más nueva, `pacman -Syu` la r
 
 ## Notas
 
-- Las configs son enlaces simbólicos: para editar un **archivo** enlazado con `sed -i`, usa
-  `sed -i --follow-symlinks` (o edita en un editor normal).
-- No incluye: cuentas, perfil del navegador ni llaves SSH.
-- No agregues conexiones SSH a la config de Zed: `dots` no la sube mientras las tenga.
+- Las configs son enlaces simbólicos: `sed -i` necesita `--follow-symlinks` para no romperlos.
+- `dots` no sube la config de Zed si contiene conexiones SSH.
+- No incluye cuentas, perfil del navegador ni llaves SSH.
