@@ -41,14 +41,14 @@ Item {
         Qt.callLater(() => list.positionViewAtIndex(selected, ListView.Contain))
     }
 
-    // teclado: ←/→ o H/L, Enter; Tab (o ↑/↓, K/J) cambia de pestaña; C = color; Esc lo maneja la isla
+    // teclado: ←/→ o H/L, Enter; Tab (o ↑/↓, K/J) cambia de pestaña; C = modo de color; Esc lo maneja la isla
     Keys.onPressed: e => {
         if (e.key === Qt.Key_Left || e.key === Qt.Key_H) { select(selected - 1); e.accepted = true }
         else if (e.key === Qt.Key_Right || e.key === Qt.Key_L) { select(selected + 1); e.accepted = true }
         else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { apply(selected); e.accepted = true }
         else if (e.key === Qt.Key_Tab || e.key === Qt.Key_Down || e.key === Qt.Key_J) { goToTab(tab + 1); e.accepted = true }
         else if (e.key === Qt.Key_Backtab || e.key === Qt.Key_Up || e.key === Qt.Key_K) { goToTab(tab - 1); e.accepted = true }
-        else if (e.key === Qt.Key_C) { Colors.toggleDynamic(); e.accepted = true }
+        else if (e.key === Qt.Key_C) { Colors.nextMode(); e.accepted = true }
     }
 
     Component.onCompleted: {
@@ -56,7 +56,7 @@ Item {
         list.positionViewAtIndex(selected, ListView.Contain)
     }
 
-    // pestañas a la izquierda, interruptor de color a la derecha
+    // pestañas a la izquierda, modo de color a la derecha
     Item {
         id: header
         width: root.implicitWidth
@@ -103,9 +103,8 @@ Item {
             anchors.right: parent.right
             height: root.headerHeight
             verticalAlignment: Text.AlignVCenter
-            text: Colors.dynamic ? "󰏘 Color" : "󰏘 Blanco y negro"
-            color: colorMouse.containsMouse ? Colors.foreground
-                 : Colors.dynamic ? Colors.accent : Colors.foregroundDim
+            text: "󰏘 " + Colors.modeLabel
+            color: colorMouse.containsMouse ? Colors.foreground : Colors.accent
             font.family: Config.font.family
             font.pixelSize: Config.font.size - 2
 
@@ -113,7 +112,7 @@ Item {
                 id: colorMouse
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: Colors.toggleDynamic()
+                onClicked: Colors.nextMode()
             }
         }
     }

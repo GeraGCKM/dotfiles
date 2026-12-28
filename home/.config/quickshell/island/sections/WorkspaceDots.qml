@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.config
 import qs.services
+import qs.components
 
 // activo = píldora con el acento; con ventanas = blanco tenue; vacío = apenas visible;
 // urgente = parpadea
@@ -18,14 +19,10 @@ Row {
             required property var modelData          // id del workspace
             readonly property var ws: Compositor.workspaceById[modelData] ?? null
             readonly property bool urgent: !!ws && ws.urgent
-            property bool entered: false
             property real pulse: 1
-            Component.onCompleted: entered = true    // crece desde 0 al aparecer
 
             anchors.verticalCenter: parent.verticalCenter
-            width: !entered || !ws ? 0
-                 : ws.active ? Config.workspaces.activeWidth
-                 : Config.workspaces.size
+            width: widthSpring.value
             height: Config.workspaces.size
             radius: height / 2
             color: !ws ? "transparent"
@@ -42,8 +39,12 @@ Row {
                 NumberAnimation { to: 1; duration: 500; easing.type: Easing.InOutQuad }
             }
 
-            Behavior on width {
-                SpringAnimation { spring: Config.anim.spring; damping: Config.anim.damping; mass: Config.anim.mass }
+            Spring {
+                id: widthSpring
+                from: 0                              // crece desde 0 al aparecer
+                target: !ws ? 0
+                      : ws.active ? Config.workspaces.activeWidth
+                      : Config.workspaces.size
             }
             Behavior on color { ColorAnimation { duration: 150 } }
         }

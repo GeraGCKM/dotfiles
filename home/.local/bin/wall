@@ -1,16 +1,18 @@
 #!/bin/sh
 # Uso: wall ~/Pictures/wallpapers/imagen.png   (o un video: mp4, webm, mkv, gif)
 #      wall --restaurar   → vuelve a poner el guardado (lo llaman niri y Hyprland al entrar)
-#      wall --pausar | --reanudar [SEGUNDOS]   → solo un fondo animado (services/WallpaperPause, hypridle)
+#      wall --color MODO  → cambia el modo de color (los de matugen: tonal-spot, vibrant, monochrome...)
+#      wall --pausar | --reanudar   → solo un fondo animado (lo llama services/WallpaperPause)
 #  1. pone el wallpaper con skwd-paper; si falta o falla, con awww (de un video, un cuadro fijo)
 #  2. deja una copia fija en ~/.local/state/wallpaper/current.jpg (la leen hyprlock y sddm-wall)
 #  3. guarda cuál es el actual (lo lee la isla)
-#  4. saca los colores (matugen): los de foot y el acento de la isla, una sola vez por fondo
+#  4. saca los colores (matugen): los de foot y el acento de la isla, una sola vez por fondo y modo
 # Sin sesión gráfica (instalar.sh) se salta el paso 1.
 set -eu
 state="$HOME/.local/state"
 cache="$HOME/.cache/wallpaper"
 paleta="$state/quickshell/paleta.json"
+modo_guardado="$state/quickshell/colores.json"
 foot="$HOME/.config/foot/colors.ini"
 mkdir -p "$state/wallpaper" "$state/quickshell" "$cache"
 
@@ -18,7 +20,6 @@ aviso() { echo "wall: $*" >&2; }
 
 # ---------- pausar ----------
 # pausado, el motor suelta casi toda la memoria del video. Sin skwd-paper corriendo no hace nada.
-# SEGUNDOS: tope de espera (antes de suspender no se puede esperar mucho)
 case "${1:-}" in --pausar|--reanudar)
     case "$(tr '[:upper:]' '[:lower:]' < "$state/quickshell/wallpaper" 2>/dev/null)" in
         *.mp4|*.webm|*.mkv|*.gif) ;;
@@ -27,7 +28,7 @@ case "${1:-}" in --pausar|--reanudar)
     [ -S "$XDG_RUNTIME_DIR/skwd-paper-v2/paper.sock" ] || exit 0
     command -v skwd-paper-v2 >/dev/null || exit 0
     orden=pause; [ "$1" = --pausar ] || orden=resume
-    exec timeout "${2:-20}" skwd-paper-v2 "$orden" >/dev/null 2>&1 ;;
+    exec timeout 20 skwd-paper-v2 "$orden" >/dev/null 2>&1 ;;
 esac
 
 # uno a la vez: si eliges varios seguidos, gana el último (los daemons no heredan el candado: 9>&-)
@@ -81,7 +82,7 @@ awww_cerrar() {   # $1 namespace (o nada)
 
 poner() {   # $1 = 1 con transición, 0 sin ella
     if command -v skwd-paper-v2 >/dev/null; then
-        skwd resume || true   # en pausa no acepta cambios; si hay un juego, la isla lo vuelve a pausar
+        skwd resume || true   # en pausa no acepta cambios; si hay algo en pantalla completa, la isla lo vuelve a pausar
         if [ "$1" = 1 ] && skwd apply '*' "$img" --mute true --effect random --duration-ms 1200; then
             awww_cerrar; return 0
         fi
@@ -114,24 +115,47 @@ poner_overview() {   # solo niri
 }
 
 # ---------- colores ----------
-colores() {   # guardados por fondo; se rehacen si cambia el fondo o la config de matugen
+es_modo() {
+    case "$1" in tonal-spot|vibrant|expressive|fruit-salad|rainbow|content|fidelity|smart|neutral|monochrome) return 0 ;; esac
+    return 1
+}
+modo_actual() {   # "dynamic": formato anterior (interruptor de blanco y negro)
+    modo=$(jq -r '.modo // (if .dynamic == false then "monochrome" else "" end)' "$modo_guardado" 2>/dev/null || true)
+    es_modo "$modo" || modo=tonal-spot
+}
+
+sacar_colores() {   # $1 archivo, sin extensión: deja .ini (foot) y .json (isla)
+    imagen_fija || return 1
+    # foot: contraste alto para leer; la isla: el color tal cual
+    matugen image "$fija" -t "scheme-$modo" -m dark --source-color-index 0 --contrast 1 >/dev/null || return 1
+    matugen image "$fija" -t "scheme-$modo" -m dark --source-color-index 0 --dry-run --json hex 2>/dev/null |
+        jq -ce --arg m "$modo" '{acento: .colors.primary.default.color, modo: $m} | select(.acento)' > "$1.tmp" || return 1
+    cp "$foot" "$1.ini" && mv -f "$1.tmp" "$1.json"
+}
+colores() {   # guardados por fondo y modo; se rehacen si cambia el fondo o la config de matugen
+    modo_actual
     conf="$HOME/.config/matugen"
-    k="$cache/$(clave "$img" "$conf/config.toml" "$conf/templates/foot.ini")"
-    if [ ! -s "$k.json" ] || [ ! -s "$k.ini" ]; then
-        rm -f "$paleta"   # si algo falla, la isla se queda en blanco y negro
-        imagen_fija || return 1
-        # foot: contraste alto para leer; la isla: el color tal cual
-        matugen image "$fija" -m dark --source-color-index 0 --contrast 1 >/dev/null || return 1
-        matugen image "$fija" -m dark --source-color-index 0 --dry-run --json hex 2>/dev/null |
-            jq -ce '{acento: .colors.primary.default.color} | select(.acento)' > "$k.tmp" || return 1
-        cp "$foot" "$k.ini" || return 1
-        mv -f "$k.tmp" "$k.json"
-    else
+    k="$cache/$(clave "$img" "$conf/config.toml" "$conf/templates/foot.ini")-$modo"
+    if [ -s "$k.json" ] && [ -s "$k.ini" ]; then
         cp "$k.ini" "$foot"
+    elif ! sacar_colores "$k"; then
+        rm -f "$paleta" "$k.tmp"   # la isla se queda en blanco y negro
+        return 1
     fi
     cp "$k.json" "$paleta.tmp" && mv -f "$paleta.tmp" "$paleta"
     "$HOME/.local/bin/foot-colors" || true
 }
+
+# ---------- cambiar solo el modo de color ----------
+if [ "${1:-}" = "--color" ]; then
+    es_modo "${2:-}" || { aviso "modo desconocido: ${2:-(ninguno)}"; exit 2; }
+    printf '{"modo":"%s"}\n' "$2" > "$modo_guardado.tmp" && mv -f "$modo_guardado.tmp" "$modo_guardado"
+    img=$(cat "$state/quickshell/wallpaper" 2>/dev/null || true)
+    [ -f "$img" ] || img="$state/wallpaper/current.jpg"
+    [ -f "$img" ] || exit 0
+    colores || { aviso "no se pudieron sacar los colores"; exit 1; }
+    exit 0
+fi
 
 # ---------- restaurar ----------
 if [ "${1:-}" = "--restaurar" ]; then
@@ -140,12 +164,13 @@ if [ "${1:-}" = "--restaurar" ]; then
     [ -f "$img" ] || exit 0
     poner 0 || aviso "no se pudo poner el fondo"
     poner_overview || aviso "no se pudo poner el fondo del overview"
-    [ -s "$paleta" ] || colores || aviso "no se pudieron sacar los colores"
+    modo_actual
+    [ "$(jq -r '.modo // empty' "$paleta" 2>/dev/null)" = "$modo" ] || colores || aviso "no se pudieron sacar los colores"
     exit 0
 fi
 
 # ---------- poner uno nuevo ----------
-[ -n "${1:-}" ] || { echo "uso: wall ARCHIVO | --restaurar" >&2; exit 2; }
+[ -n "${1:-}" ] || { echo "uso: wall ARCHIVO | --restaurar | --color MODO" >&2; exit 2; }
 img="$(realpath -s -- "$1")"   # -s: conservar la ruta por el enlace de ~/Pictures
 [ -f "$img" ] || { aviso "no existe $1"; exit 1; }
 

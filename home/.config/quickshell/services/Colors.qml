@@ -5,34 +5,55 @@ import Quickshell.Io
 import qs.config
 
 // Paleta: negro, blanco y transparencias, con un toque del color del wallpaper.
-// El acento lo escribe `wall`; sin él (o con el interruptor apagado) todo es blanco y negro.
+// El acento lo escribe `wall`; sin él (o en modo monochrome) todo es blanco y negro.
 Singleton {
     id: root
 
     readonly property string stateDir: Quickshell.env("HOME") + "/.local/state/quickshell/"
 
-    // ---------- interruptor (se recuerda) ----------
-    readonly property bool dynamic: prefs.dynamic
-    function toggleDynamic() {
-        prefs.dynamic = !prefs.dynamic
-        prefsFile.writeAdapter()
+    // ---------- modo de color (se recuerda) ----------
+    // `wall --color` lo guarda en colores.json y saca los colores, los de la isla y los de foot
+    readonly property var modes: Config.wallpapers.colorModes
+    property string mode: "tonal-spot"
+    readonly property string modeLabel: modes.find(m => m.id === mode)?.label ?? mode
+
+    function nextMode() {
+        mode = modes[(modes.findIndex(m => m.id === mode) + 1) % modes.length].id
+        if (!setter.running) apply()
+    }
+    function apply() { setter.requested = mode; setter.running = true }
+    // de uno en uno: si cambió mientras corría, al terminar va directo al último
+    Process {
+        id: setter
+        property string requested: ""
+        command: [Quickshell.env("HOME") + "/.local/bin/wall", "--color", requested]
+        onExited: if (root.mode !== requested) root.apply()
+    }
+
+    function readMode(text) {
+        if (setter.running) return              // se está cambiando desde aquí
+        let m = ""
+        try {
+            const j = JSON.parse(text)
+            m = j.modo ?? (j.dynamic === false ? "monochrome" : "")   // dynamic: formato anterior
+        } catch (e) {}
+        mode = modes.some(x => x.id === m) ? m : "tonal-spot"
     }
     FileView {
-        id: prefsFile
         path: root.stateDir + "colores.json"
         printErrors: false
-        JsonAdapter {
-            id: prefs
-            property bool dynamic: true
-        }
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.readMode(text())
     }
 
     // ---------- acento del wallpaper ----------
     property string wallpaperAccent: ""     // "" = no hay
     function readAccent(text) {
-        let hex = ""
-        try { hex = String(JSON.parse(text).acento) } catch (e) {}
-        wallpaperAccent = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : ""
+        let j = {}
+        try { j = JSON.parse(text) ?? {} } catch (e) {}
+        const ok = j.modo !== "monochrome" && /^#[0-9a-fA-F]{6}$/.test(j.acento ?? "")
+        wallpaperAccent = ok ? j.acento : ""
     }
     FileView {
         path: root.stateDir + "paleta.json"
@@ -43,7 +64,7 @@ Singleton {
         onLoadFailed: root.wallpaperAccent = ""
     }
 
-    readonly property bool tinted: dynamic && wallpaperAccent !== ""
+    readonly property bool tinted: mode !== "monochrome" && wallpaperAccent !== ""
     function mix(from, to, t) {
         return Qt.rgba(from.r + (to.r - from.r) * t, from.g + (to.g - from.g) * t, from.b + (to.b - from.b) * t, 1)
     }

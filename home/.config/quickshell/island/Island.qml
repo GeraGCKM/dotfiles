@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
 import qs.services
+import qs.components
 import qs.island.sections
 
 PanelWindow {
@@ -12,10 +13,11 @@ PanelWindow {
     screen: Quickshell.screens.find(s => s.name === Config.island.screen) ?? Quickshell.screens[0]
     anchors.top: true
 
-    // el ancho también crece mientras algo está expandido (la tira de wallpapers es ancha)
-    implicitWidth: expandedAlive ? Math.max(Config.island.canvasWidth, overlayWidthFor("expanded") + 40) : Config.island.canvasWidth
-    // el lienzo crece al expandir y se achica cuando terminó de cerrarse
-    implicitHeight: expandedAlive ? Config.island.expandedCanvasHeight : Config.island.canvasHeight
+    // lienzo fijo, donde cabe la vista más grande: cambiarle el tamaño al abrir la hacía parpadear.
+    // Lo transparente no estorba: los clics (mask) y el blur solo cuentan sobre la cápsula.
+    implicitWidth: Math.max(Config.island.canvasWidth,
+        Math.max(Config.wallpapers.maxWidth, Config.overview.maxWidth) + Config.center.padding * 2 + 40)
+    implicitHeight: Config.island.canvasHeight
     color: "transparent"
 
     exclusiveZone: Config.island.margin + Config.island.height
@@ -39,8 +41,6 @@ PanelWindow {
     readonly property rect capsuleRect: Qt.rect(
         (screen ? (screen.width - width) / 2 : 0) + capsule.x,
         capsule.y, capsule.width, capsule.height)
-
-    readonly property var spring: ({ spring: Config.anim.spring, damping: Config.anim.damping, mass: Config.anim.mass })
 
     // ---------- estado de secciones ----------
     SectionController {
@@ -81,14 +81,30 @@ PanelWindow {
     // ---------- posición de las secciones ----------
     // pos: 0..count-1 con decimales. Al arrastrar sigue al mouse sin animación;
     // si no, va a la sección actual con una curva suave (el contenido no rebota).
+    // Con algo encima (vista, popup, OSD) la tira se queda quieta mientras se desvanece,
+    // y ya escondida se acomoda de una vez.
     property bool dragging: false
     property bool springOn: true      // se activa ANTES de soltar para que las animaciones tomen el cambio
     property real dragPos: 0
+    property int stripIndex: ctl.homeIndex
+    property bool stripSnap: false
 
-    property real pos: dragging ? withResistance(dragPos) : ctl.currentIndex
+    property real pos: dragging ? withResistance(dragPos) : stripIndex
     Behavior on pos {
-        enabled: root.springOn
+        enabled: root.springOn && !root.stripSnap
         NumberAnimation { duration: Config.anim.contentDuration; easing.type: Easing.OutCubic }
+    }
+
+    function syncStrip() {
+        if (stripLayer.alpha === 0) {
+            stripSnap = true
+            stripIndex = ctl.currentIndex
+            stripSnap = false
+        } else if (!expanded && !Notifs.current && !osdVisible) stripIndex = ctl.currentIndex
+    }
+    Connections {
+        target: ctl
+        function onCurrentIndexChanged() { root.syncStrip() }
     }
 
     function withResistance(p) {
@@ -113,13 +129,6 @@ PanelWindow {
         return a + (b - a) * f
     }
 
-    // ancho base: al arrastrar sigue al mouse; si no, va con resorte al de la sección
-    property real baseWidth: dragging ? widthAt(pos) : sectionWidth(ctl.currentIndex)
-    Behavior on baseWidth {
-        enabled: root.springOn
-        SpringAnimation { spring: root.spring.spring; damping: root.spring.damping; mass: root.spring.mass }
-    }
-
     // ---------- expandido ----------
     property bool expanded: false
     property string expandedName: ""
@@ -128,10 +137,10 @@ PanelWindow {
     function expand(name) {
         if (!canExpand(name)) { console.log("sin vista expandida:", name); return }
         if (root.dragging) mouse.finishDrag(false)
-        ctl.goToName(name)
         expandedName = name
         expanded = true
-        capsule.forceActiveFocus()        // la vista toma el foco al cargarse (onLoaded)
+        ctl.goToName(name)                // después: así la tira ya no se mueve
+        ;(view ?? capsule).forceActiveFocus()
     }
     function collapse() {
         if (!expanded) return
@@ -165,39 +174,42 @@ PanelWindow {
         : Notifs.current ? "notification"
         : osdVisible ? "osd"
         : ""
-    property string lastOverlay: "osd"          // se conserva al cerrar, para animar la salida
-    onOverlayChanged: if (overlay !== "") lastOverlay = overlay
+    onOverlayChanged: syncStrip()
 
-    property real overlayProgress: overlay !== "" ? 1 : 0
-    Behavior on overlayProgress { SpringAnimation { spring: root.spring.spring; damping: root.spring.damping; mass: root.spring.mass } }
-    readonly property real overlayMix: Math.max(0, Math.min(1, overlayProgress))   // sin rebote, para opacidades
+    readonly property var viewNames: Object.keys(expandedComponents)
+    readonly property var view: { viewsRevision; return views.itemAt(viewNames.indexOf(expandedName))?.item ?? null }
+    property int viewsRevision: 0           // dependencia: la vista se carga después de pedirla
 
-    // vista expandida viva (abierta o terminando de cerrarse)
-    readonly property bool expandedAlive: overlay === "expanded" || (lastOverlay === "expanded" && overlayProgress > 0.02)
+    // ---------- tamaño: un solo destino, un resorte por dimensión ----------
+    readonly property real targetWidth:
+        overlay === "expanded" && view ? view.implicitWidth + Config.center.padding * 2
+        : overlay === "notification" ? Config.notifs.width
+        : overlay === "osd" ? Config.osd.width
+        : dragging ? widthAt(pos)
+        : sectionWidth(ctl.currentIndex)
+    readonly property real targetHeight:
+        overlay === "expanded" && view ? view.implicitHeight + Config.center.padding * 2
+        : overlay === "notification" && popup ? popup.targetHeight
+        : Config.island.height
 
-    function overlayWidthFor(kind) {
-        if (kind === "expanded") return expandedLoader.item ? expandedLoader.item.implicitWidth + Config.center.padding * 2 : Config.osd.width
-        if (kind === "notification") return Config.notifs.width
-        return Config.osd.width
+    Spring { id: widthSpring; target: root.targetWidth; follow: !root.springOn || !root.settled }
+    Spring { id: heightSpring; target: root.targetHeight; follow: !root.settled }
+
+    // al arrancar, los anchos llegan poco a poco: sin animar hasta que se asienten
+    property bool settled: false
+    Timer { running: true; interval: 300; onTriggered: root.settled = true }
+
+    // dos popups: al llegar otra notificación, una sale mientras la otra entra
+    property int popupSlot: 0
+    readonly property var popup: popups.count > popupSlot ? popups.itemAt(popupSlot).card : null
+    Connections {
+        target: Notifs
+        function onShownChanged() {
+            const next = 1 - root.popupSlot
+            popups.itemAt(next).info = Notifs.shown
+            root.popupSlot = next
+        }
     }
-    function overlayHeightFor(kind) {
-        if (kind === "expanded") return expandedLoader.item ? expandedLoader.item.implicitHeight + Config.center.padding * 2 : Config.island.height
-        if (kind === "notification") return popup.targetHeight
-        return Config.island.height
-    }
-
-    property real overlayW: overlayWidthFor(lastOverlay)
-    Behavior on overlayW { SpringAnimation { spring: root.spring.spring; damping: root.spring.damping; mass: root.spring.mass } }
-    property real overlayH: overlayHeightFor(lastOverlay)
-    Behavior on overlayH { SpringAnimation { spring: root.spring.spring; damping: root.spring.damping; mass: root.spring.mass } }
-
-    // fundido entre contenidos de capa
-    property real osdSel: lastOverlay === "osd" ? 1 : 0
-    Behavior on osdSel { NumberAnimation { duration: 150 } }
-    property real notifSel: lastOverlay === "notification" ? 1 : 0
-    Behavior on notifSel { NumberAnimation { duration: 150 } }
-    property real expSel: lastOverlay === "expanded" ? 1 : 0
-    Behavior on expSel { NumberAnimation { duration: 150 } }
 
     // ---------- popups de notificación: ir a su sección; al terminar, volver a la hora ----------
     Timer {
@@ -206,7 +218,7 @@ PanelWindow {
         onTriggered: Notifs.finishCurrent()
     }
     function armPopupTimer() {
-        if (Notifs.current && !Notifs.currentIsCritical && !popup.hovered) popupTimer.restart()
+        if (Notifs.current && !Notifs.currentIsCritical && !popup?.hovered) popupTimer.restart()
         else popupTimer.stop()
     }
     Connections {
@@ -230,7 +242,7 @@ PanelWindow {
 
     // la vista expandida pide cerrarse
     Connections {
-        target: expandedLoader.item
+        target: root.view
         ignoreUnknownSignals: true
         function onDone() { root.collapse() }
     }
@@ -279,8 +291,9 @@ PanelWindow {
         id: capsule
         anchors.horizontalCenter: parent.horizontalCenter
         y: Config.island.margin
-        width: root.baseWidth + (root.overlayW - root.baseWidth) * root.overlayProgress
-        height: Config.island.height + (root.overlayH - Config.island.height) * root.overlayProgress
+        // ancho par y alto entero: la cápsula y su blur caen siempre en el mismo píxel
+        width: Math.round(widthSpring.value / 2) * 2
+        height: Math.round(heightSpring.value)
         radius: Math.min(Config.island.radius, height / 2)
         color: Colors.background
         border.width: Config.island.borderWidth
@@ -290,31 +303,43 @@ PanelWindow {
         // Esc cierra; las teclas que la vista expandida no usa suben hasta aquí
         Keys.onEscapePressed: root.collapse()
 
-        Repeater {
-            id: strip
-            model: ctl.sections
-            onItemAdded: root.widthsRevision++
+        // la tira y el OSD van en la franja de arriba, donde está la isla compacta: no bajan al crecer
+        FadeLayer {
+            id: stripLayer
+            width: parent.width
+            height: Config.island.height
+            shown: root.overlay === ""
+            alpha: 1
+            onAlphaChanged: if (alpha === 0) root.syncStrip()
 
-            delegate: Loader {
-                required property int index
-                required property string modelData
+            Repeater {
+                id: strip
+                model: ctl.sections
+                onItemAdded: root.widthsRevision++
 
-                // distancia a la sección visible: en ±1 queda justo fuera de la cápsula
-                readonly property real offset: index - root.pos
+                delegate: Loader {
+                    required property int index
+                    required property string modelData
 
-                sourceComponent: root.sectionComponents[modelData] ?? null
-                y: (capsule.height - height) / 2
-                x: (capsule.width - width) / 2 + offset * ((capsule.width + width) / 2 + 8)
-                opacity: Math.max(0, 1 - Math.abs(offset)) * (1 - root.overlayMix)
-                visible: Math.abs(offset) < 1 && opacity > 0.01
+                    // distancia a la sección visible: en ±1 queda justo fuera de la cápsula
+                    readonly property real offset: index - root.pos
+
+                    sourceComponent: root.sectionComponents[modelData] ?? null
+                    y: (stripLayer.height - height) / 2
+                    x: (capsule.width - width) / 2 + offset * ((capsule.width + width) / 2 + 8)
+                    opacity: Math.max(0, 1 - Math.abs(offset))
+                    visible: Math.abs(offset) < 1
+                }
             }
         }
 
-        OsdVolume {
-            anchors.centerIn: parent
+        FadeLayer {
+            anchors.horizontalCenter: parent.horizontalCenter
             width: Config.osd.width - Config.island.padding * 2
-            opacity: root.overlayMix * root.osdSel
-            visible: opacity > 0.01
+            height: Config.island.height
+            shown: root.overlay === "osd"
+
+            OsdVolume { anchors.centerIn: parent; width: parent.width }
         }
 
         MouseArea {
@@ -390,30 +415,55 @@ PanelWindow {
         }
 
         // ---- encima de la MouseArea: tienen sus propios clics ----
-        NotificationPopup {
-            id: popup
-            anchors.top: parent.top
-            anchors.topMargin: Config.notifs.padding
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: Config.notifs.width - Config.notifs.padding * 2
-            info: Notifs.shown
-            opacity: root.overlayMix * root.notifSel
-            visible: opacity > 0.01
-            enabled: root.overlay === "notification"
-            onHoveredChanged: root.armPopupTimer()
+        Repeater {
+            id: popups
+            model: 2
+
+            delegate: FadeLayer {
+                required property int index
+                property alias info: popupCard.info
+                readonly property alias card: popupCard
+
+                anchors.top: parent.top
+                anchors.topMargin: Config.notifs.padding
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: popupCard.width
+                height: popupCard.height
+                shown: root.overlay === "notification" && root.popupSlot === index
+
+                NotificationPopup {
+                    id: popupCard
+                    width: Config.notifs.width - Config.notifs.padding * 2
+                    height: implicitHeight
+                    onHoveredChanged: root.armPopupTimer()
+                }
+            }
         }
 
-        Loader {
-            id: expandedLoader
-            anchors.top: parent.top
-            anchors.topMargin: Config.center.padding
-            anchors.horizontalCenter: parent.horizontalCenter
-            active: root.expandedAlive
-            sourceComponent: root.expandedComponents[root.expandedName] ?? null
-            opacity: root.overlayMix * root.expSel
-            visible: opacity > 0.01
-            enabled: root.overlay === "expanded"
-            onLoaded: item.forceActiveFocus()
+        // una por vista: al pasar de una a otra, la anterior sigue viva hasta que termina de salir
+        Repeater {
+            id: views
+            model: root.viewNames
+
+            delegate: FadeLayer {
+                id: slot
+                required property string modelData
+                readonly property alias item: loader.item
+
+                anchors.top: parent.top
+                anchors.topMargin: Config.center.padding
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: loader.width
+                height: loader.height
+                shown: root.overlay === "expanded" && root.expandedName === modelData
+
+                Loader {
+                    id: loader
+                    active: slot.alive
+                    sourceComponent: root.expandedComponents[slot.modelData]
+                    onLoaded: root.viewsRevision++
+                }
+            }
         }
     }
 }

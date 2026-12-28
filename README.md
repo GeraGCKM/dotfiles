@@ -74,12 +74,12 @@ El selector de la isla tiene una pestaña por carpeta (se configuran en `quicksh
 | Imágenes | `~/Pictures/wallpapers`, enlace a `wallpapers/` | Sí: `dots guardar` las sube en un commit aparte (máximo 50 MB por archivo) |
 | Animados (mp4, webm, mkv, gif) | `~/Videos/wallpapers` | No: solo los enlaces, en `wallpapers/animados.txt` |
 
-En el selector: `←`/`→` elige, `Enter` aplica, `Tab` cambia de pestaña y `C` alterna entre color y
-blanco y negro.
+En el selector: `←`/`→` elige, `Enter` aplica, `Tab` cambia de pestaña y `C` recorre
+los modos de color de matugen (`Monochrome` es blanco y negro); también con `wall --color MODO`.
 
 `wall ARCHIVO` pone el fondo con [skwd-paper](https://github.com/liixini/skwd-paper), tanto imágenes
 como videos (sin sonido). Si falta o falla, usa `awww`; de un video muestra un cuadro fijo. Después,
-matugen saca los colores de foot y el acento de la isla, una sola vez por fondo.
+matugen saca los colores de foot y el acento de la isla, una sola vez por fondo y modo.
 
 Los fondos animados se pausan, y sueltan casi toda su memoria, mientras haya una ventana en pantalla
 completa, con la sesión bloqueada o con las pantallas apagadas.

@@ -19,9 +19,8 @@ Singleton {
         readonly property int padding: 10        // espacio interno a los lados
         readonly property int radius: 0          // esquinas de la isla y de todo lo de adentro (0 = recto)
         readonly property int borderWidth: 0     // borde de la isla (0 = sin borde)
-        readonly property int canvasWidth: 600   // lienzo transparente de la ventana
-        readonly property int canvasHeight: 170  // cabe el popup más alto + rebote
-        readonly property int expandedCanvasHeight: 500  // mientras algo está expandido
+        readonly property int canvasWidth: 600   // lienzo transparente de la ventana (mínimo)
+        readonly property int canvasHeight: 500  // cabe la vista expandida más alta
 
         // secciones, de izquierda a derecha; "home" es a la que siempre regresa
         readonly property var sections: ["music", "clock", "notifications", "wallpapers", "session"]
@@ -141,6 +140,19 @@ Singleton {
         readonly property int thumbWidth: 192
         readonly property int thumbHeight: 108
         readonly property int spacing: 10
+        // modos de color de matugen, en el orden en que los recorre el selector
+        readonly property var colorModes: [
+            { id: "tonal-spot",  label: "Tonal spot" },
+            { id: "vibrant",     label: "Vibrant" },
+            { id: "expressive",  label: "Expressive" },
+            { id: "fruit-salad", label: "Fruit salad" },
+            { id: "rainbow",     label: "Rainbow" },
+            { id: "content",     label: "Content" },
+            { id: "fidelity",    label: "Fidelity" },
+            { id: "smart",       label: "Smart" },
+            { id: "neutral",     label: "Neutral" },
+            { id: "monochrome",  label: "Monochrome" }   // blanco y negro
+        ]
         readonly property int minWidth: 380             // para que quepan las pestañas
         readonly property int maxWidth: 1100            // ancho máximo de la tira
         readonly property int pauseDelay: 1500          // ms de calma antes de pausar o reanudar
@@ -164,9 +176,11 @@ Singleton {
 
     // animación: resorte para la forma (con poco rebote), curva suave para el contenido
     readonly property QtObject anim: QtObject {
-        readonly property real spring: 4.5       // más alto = más rápido
-        readonly property real damping: 0.32     // más bajo = más rebote
-        readonly property real mass: 1.0
+        // isla: tamaño (resorte) y cambio de contenido (fundido)
+        readonly property int springDuration: 340    // ms: más bajo = más rápido
+        readonly property real springBounce: 0.12    // 0 = sin rebote; aquí casi no se nota
+        readonly property int fadeIn: 200
+        readonly property int fadeOut: 150
         readonly property int contentDuration: 260   // ms: contenido que se desliza entre secciones
         readonly property int textDuration: 260      // ms: texto que cambia (sube y entra el nuevo)
         readonly property int colorDuration: 600     // ms: colores al cambiar de wallpaper
