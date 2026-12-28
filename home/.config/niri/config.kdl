@@ -99,9 +99,10 @@ window-rule {
     draw-border-with-background false
 }
 
-// Blur detrás de foot (la transparencia la pone foot)
+// Blur detrás de foot y Nautilus (la transparencia la ponen foot y gtk-4.0/gtk.css)
 window-rule {
     match app-id="^foot$"
+    match app-id=r#"^org\.gnome\.Nautilus$"#
     background-effect {
         xray true
         blur true
@@ -145,8 +146,8 @@ binds {
     Mod+Return { spawn "footclient"; }
     Mod+B      { spawn "helium-browser"; }
     Mod+Z      { spawn "zeditor"; }
-    Mod+E      { spawn "footclient" "-e" "yazi"; }
-    Mod+Alt+E hotkey-overlay-title="Archivos (Nautilus)" { spawn "nautilus" "--new-window"; }
+    Mod+E hotkey-overlay-title="Archivos (Nautilus)" { spawn "nautilus" "--new-window"; }
+    Mod+Alt+E hotkey-overlay-title="Archivos (yazi)" { spawn "footclient" "-e" "yazi"; }
     Mod+N { spawn "qs" "ipc" "call" "island" "toggle" "notifications"; }
     Mod+Space { spawn "qs" "ipc" "call" "launcher" "toggle"; }
     Mod+Alt+L hotkey-overlay-title="Bloquear" { spawn "loginctl" "lock-session"; }

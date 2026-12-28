@@ -1,0 +1,14 @@
+#!/bin/sh
+# Clic derecho en Nautilus → Scripts: pone como fondo la imagen o el video seleccionado.
+fallar() { notify-send -a Nautilus "Poner de wallpaper" "$1" 2>/dev/null; echo "$1" >&2; exit 1; }
+
+[ "$#" -eq 1 ] || fallar "Selecciona un solo archivo."
+# rutas completas, una por línea; vienen vacías fuera de una carpeta local (p. ej. Recientes)
+f=$(printf %s "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" | head -n 1)
+[ -n "$f" ] || f=$1
+[ -f "$f" ] || fallar "No es un archivo local: $1"
+case $(printf %s "$f" | tr '[:upper:]' '[:lower:]') in
+    *.png|*.jpg|*.jpeg|*.webp|*.gif|*.mp4|*.webm|*.mkv) ;;
+    *) fallar "No es una imagen o un video compatible: $1" ;;
+esac
+"$HOME/.local/bin/wall" "$f" || fallar "No se pudo poner: $1"

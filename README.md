@@ -36,8 +36,8 @@ No toca el firewall, los kernels, el cargador de arranque, Secure Boot ni snappe
 |---|---|---|
 | `Super+Enter` | Terminal (foot) | Igual |
 | `Super+Espacio` | Launcher | Igual |
-| `Super+B` / `Z` / `E` | Helium / Zed / yazi | Igual |
-| `Super+Alt+E` | Nautilus | Igual |
+| `Super+B` / `Z` / `E` | Helium / Zed / Nautilus | Igual |
+| `Super+Alt+E` | yazi | Igual |
 | `Super+N` | Notificaciones | Igual |
 | `Super+O` | Vista general | Reloj de la isla |
 | `Super+Q` | Cerrar ventana | Igual |
@@ -65,6 +65,13 @@ No toca el firewall, los kernels, el cargador de arranque, Secure Boot ni snappe
 Abre solo con la barra; tras medio segundo sin escribir (o con `↓`) muestra las apps más usadas. Al
 escribir salen primero las apps y debajo los archivos, buscados por nombre con `fd` en las carpetas de
 `folders` (`quickshell/config/Config.qml`), sin ocultos. `Enter` abre lo elegido.
+
+## Nautilus
+
+`gtk-4.0/gtk.css` lo deja translúcido, en grises y más compacto (se ve al volver a abrirlo:
+`nautilus -q`). Con archivos o carpetas seleccionados, el clic derecho trae en `Scripts` «Poner de
+wallpaper» y «Abrir foot aquí». `instalar.sh` pone la vista de lista con carpetas desplegables y
+miniaturas de imágenes de hasta 200 MB (las de video no tienen límite).
 
 ## Wallpapers
 

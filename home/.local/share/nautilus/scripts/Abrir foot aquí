@@ -1,0 +1,18 @@
+#!/bin/sh
+# Clic derecho en Nautilus → Scripts: terminal en la carpeta seleccionada o, si no, en la actual.
+fallar() { notify-send -a Nautilus "Abrir foot aquí" "$1" 2>/dev/null; echo "$1" >&2; exit 1; }
+
+dir=
+if [ "$#" -eq 1 ]; then
+    dir=$(printf %s "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" | head -n 1)
+    [ -n "$dir" ] || dir=$1
+    [ -d "$dir" ] || dir=
+fi
+if [ -z "$dir" ]; then
+    # Nautilus corre el script dentro de la carpeta actual, si es local
+    case ${NAUTILUS_SCRIPT_CURRENT_URI:-file://} in
+        file://*) dir=$PWD ;;
+        *) fallar "Aquí no hay una carpeta local." ;;
+    esac
+fi
+exec footclient --working-directory="$dir"

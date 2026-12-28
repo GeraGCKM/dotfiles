@@ -124,7 +124,8 @@ else curl -fsSL https://claude.ai/install.sh | bash || aviso "No se pudo instala
 
 paso "Enlazando configs (lo que estorbe se respalda)"
 # carpetas que NO se enlazan completas (otros programas escriben en ellas)
-mkdir -p ~/.config/zed ~/.config/micro ~/.local/bin ~/.local/share/applications
+mkdir -p ~/.config/zed ~/.config/micro ~/.config/gtk-4.0 ~/.local/bin ~/.local/share/applications \
+    ~/.local/share/nautilus/scripts
 respaldar() {
     local rel=$1 dest="$HOME/$1"
     [ -e "$dest" ] || [ -L "$dest" ] || return 0
@@ -137,7 +138,7 @@ shopt -s dotglob nullglob
 for e in *; do case $e in .config|.local) ;; *) respaldar "$e" ;; esac; done
 for e in .config/* .local/bin/* .local/share/*; do
     case $e in
-        .config/zed|.config/micro|.local/share/applications)   # archivo por archivo
+        .config/zed|.config/micro|.config/gtk-4.0|.local/share/applications|.local/share/nautilus)   # archivo por archivo
             while IFS= read -r u; do respaldar "$u"; done < <(find "$e" ! -type d) ;;
         *) respaldar "$e" ;;
     esac
@@ -153,6 +154,19 @@ xdg-mime default helium.desktop application/pdf image/png image/jpeg image/webp 
     application/xhtml+xml || aviso "No se pudo poner Helium para PDF, imágenes y enlaces."
 xdg-mime default mpv.desktop video/mp4 video/webm video/x-matroska video/quicktime video/x-msvideo ||
     aviso "No se pudo poner mpv para los videos."
+
+paso "Nautilus"
+ajustar=(gsettings set)
+[ -n "${WAYLAND_DISPLAY:-}" ] || ajustar=(dbus-run-session -- "${ajustar[@]}")
+while read -r esquema clave valor; do
+    "${ajustar[@]}" "org.gnome.nautilus.$esquema" "$clave" "$valor" </dev/null ||
+        aviso "No se pudo ajustar $clave de Nautilus."
+done <<'EOF'
+preferences default-folder-viewer list-view
+preferences thumbnail-limit 200
+list-view use-tree-view true
+list-view default-zoom-level medium
+EOF
 
 paso "Wallpapers"
 w="$HOME/Pictures/wallpapers"

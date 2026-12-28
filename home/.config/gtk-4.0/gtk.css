@@ -1,0 +1,15 @@
+/* Nautilus translúcido (el blur lo pone niri) y más compacto. Solo su ventana lleva la clase .view. */
+window.view {
+    --view-bg-color: #1e1e1e;
+    font-size: 10pt;
+    background-color: color-mix(in srgb, var(--view-bg-color) 75%, transparent);
+}
+window.view .sidebar-pane { background-color: transparent; }
+
+/* cabecera, botones y filas más chicos; las clases .nautilus-* son internas y podrían cambiar */
+window.view headerbar { min-height: 36px; }
+window.view headerbar > windowhandle > box { padding-top: 3px; padding-bottom: 3px; }
+window.view headerbar button { min-height: 24px; }
+window.view .navigation-sidebar > row { min-height: 28px; margin-bottom: 0; }
+window.view .nautilus-list-view columnview > listview { border-spacing: 2px; }
+window.view .nautilus-list-view .nautilus-view-cell { padding-top: 3px; padding-bottom: 3px; }
