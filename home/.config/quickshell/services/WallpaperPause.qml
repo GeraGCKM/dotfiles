@@ -16,7 +16,7 @@ Scope {
     property bool screensOff: false  // avisa ~/.local/bin/monitors
     readonly property bool animated: {
         const ext = Wallpapers.current.split(".").pop().toLowerCase()
-        return Config.wallpapers.sources.some(s => s.id === "animados" && s.types.includes(ext))
+        return Config.wallpapers.sources.some(s => s.video && s.types.includes(ext))
     }
 
     property string applied: ""     // última orden que funcionó: "pause", "resume" o "" (no se sabe)

@@ -1,7 +1,7 @@
 #!/bin/sh
 # dots — mantiene ~/dotfiles al día.
 #   dots paquetes   regenera las listas de paquetes
-#   dots guardar    paquetes + configs del sistema + commit + push
+#   dots guardar    paquetes + ajustes de GTK + commit + push
 #   dots estado     qué cambió sin guardar
 # Nada lo corre solo: se guarda y se sube únicamente al escribir "dots guardar".
 set -eu
@@ -82,8 +82,10 @@ case "${1:-estado}" in
            [ -f "$D/.git/MERGE_HEAD" ]; then
             aviso "~/dotfiles tiene un conflicto o una operación a medias; arréglalo primero"; exit 1
         fi
-        cp /etc/sddm.conf.d/*.conf "$D/system/etc/sddm.conf.d/" 2>/dev/null || true
-        cp /etc/sddm/weston.ini "$D/system/etc/sddm/" 2>/dev/null || true
+        # /etc no se copia al repo: solo avisa si no coinciden
+        ( cd "$D/system" && find etc -type f ) | while IFS= read -r f; do
+            cmp -s "$D/system/$f" "/$f" || aviso "/$f no coincide con el repo (manda el repo: sudo cp)"
+        done
         gtk=$(dconf dump /org/gnome/desktop/interface/ 2>/dev/null || true)
         [ -z "$gtk" ] || printf '%s\n' "$gtk" > "$D/system/gnome-interface.dconf"
         if [ -z "$(g config user.email || true)" ]; then   # firma de los commits: la de la sesión de gh
@@ -93,7 +95,7 @@ case "${1:-estado}" in
         fi
         hubo=0
         g reset -q
-        g add -A -- home system paquetes
+        g add -A -- . ':!wallpapers'
         confirmar "auto: $(date '+%Y-%m-%d %H:%M')"
         if [ -d "$D/wallpapers" ]; then
             g add -A -- wallpapers

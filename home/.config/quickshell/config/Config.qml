@@ -134,10 +134,10 @@ Singleton {
     }
 
     readonly property QtObject wallpapers: QtObject {
-        // una pestaña del selector por carpeta; para agregar otra, basta otra línea
+        // una pestaña del selector por carpeta; para agregar otra, basta otra línea (`video`: se pausa cuando nadie lo ve)
         readonly property var sources: [
             { id: "imagenes", label: "Imágenes", dir: "~/Pictures/wallpapers", types: ["png", "jpg", "jpeg", "webp"] },
-            { id: "animados", label: "Animados", dir: "~/Videos/wallpapers",   types: ["mp4", "webm", "mkv", "gif"] }
+            { id: "animados", label: "Animados", dir: "~/Videos/wallpapers",   types: ["mp4", "webm", "mkv", "gif"], video: true }
         ]
         readonly property string thumbSize: "384x216"   // miniaturas en caché
         readonly property int thumbWidth: 192

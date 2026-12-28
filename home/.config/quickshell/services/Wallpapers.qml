@@ -89,15 +89,15 @@ Singleton {
                     [ -f "$f" ] || continue
                     t="$out/\${f##*/}.jpg"
                     [ -f "$t" ] && [ "$t" -nt "$f" ] && continue
-                    case "$(printf %s "$f" | tr A-Z a-z)" in
-                        *.png|*.jpg|*.jpeg|*.webp)
-                            magick "$f[0]" -thumbnail "$size^" -gravity center -extent "$size" -quality 85 "$t" ;;
-                        *.mp4|*.webm|*.mkv|*.gif)
+                    case "$(file -Lb --mime-type -- "$f")" in    # lo que no es imagen ni video se ignora
+                        image/gif|video/*)
                             for s in 1 0; do
                                 ffmpeg -nostdin -v quiet -y -ss "$s" -i "$f" -frames:v 1 -q:v 3 \
                                     -vf "scale=$w:$h:force_original_aspect_ratio=increase,crop=$w:$h" "$t"
                                 [ -s "$t" ] && break
                             done ;;
+                        image/*)
+                            magick "$f[0]" -thumbnail "$size^" -gravity center -extent "$size" -quality 85 "$t" ;;
                     esac
                 done
             done`,

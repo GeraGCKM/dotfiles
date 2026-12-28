@@ -18,13 +18,13 @@ mkdir -p "$state/wallpaper" "$state/quickshell" "$cache"
 
 aviso() { echo "wall: $*" >&2; }
 
+# según el contenido, no la extensión
+es_video() { case "$(file -Lb --mime-type -- "$1")" in video/*|image/gif) return 0 ;; esac; return 1; }
+
 # ---------- pausar ----------
 # pausado, el motor suelta casi toda la memoria del video. Sin skwd-paper corriendo no hace nada.
 case "${1:-}" in --pausar|--reanudar)
-    case "$(tr '[:upper:]' '[:lower:]' < "$state/quickshell/wallpaper" 2>/dev/null)" in
-        *.mp4|*.webm|*.mkv|*.gif) ;;
-        *) exit 0 ;;
-    esac
+    es_video "$(cat "$state/quickshell/wallpaper" 2>/dev/null)" || exit 0
     [ -S "$XDG_RUNTIME_DIR/skwd-paper-v2/paper.sock" ] || exit 0
     command -v skwd-paper-v2 >/dev/null || exit 0
     orden=pause; [ "$1" = --pausar ] || orden=resume
@@ -34,13 +34,6 @@ esac
 # uno a la vez: si eliges varios seguidos, gana el último (los daemons no heredan el candado: 9>&-)
 exec 9> "$state/wallpaper/lock"
 flock 9
-
-es_video() {
-    case "$(printf %s "$1" | tr '[:upper:]' '[:lower:]')" in
-        *.mp4|*.webm|*.mkv|*.gif) return 0 ;;
-    esac
-    return 1
-}
 
 clave() {   # cambia si cambia el contenido o la fecha de cualquiera de los archivos
     stat -L -c '%n %s %Y' -- "$@" 2>/dev/null | sha256sum | cut -c1-32

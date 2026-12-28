@@ -7,8 +7,8 @@ fallar() { notify-send -a Nautilus "Poner de wallpaper" "$1" 2>/dev/null; echo "
 f=$(printf %s "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" | head -n 1)
 [ -n "$f" ] || f=$1
 [ -f "$f" ] || fallar "No es un archivo local: $1"
-case $(printf %s "$f" | tr '[:upper:]' '[:lower:]') in
-    *.png|*.jpg|*.jpeg|*.webp|*.gif|*.mp4|*.webm|*.mkv) ;;
+case $(file -Lb --mime-type -- "$f") in
+    image/*|video/*) ;;
     *) fallar "No es una imagen o un video compatible: $1" ;;
 esac
 "$HOME/.local/bin/wall" "$f" || fallar "No se pudo poner: $1"
