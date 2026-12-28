@@ -17,7 +17,12 @@ Singleton {
         readonly property int margin: 0          // distancia al borde de arriba (0 = pegada)
         readonly property int height: 22         // alto en reposo
         readonly property int padding: 10        // espacio interno a los lados
-        readonly property int radius: 0          // esquinas de la isla y de todo lo de adentro (0 = recto)
+        readonly property int radius: 0          // esquinas de lo de adentro: tarjetas, miniaturas (0 = recto)
+        // esquinas de la isla, una por una (0 = recta); valen para todos sus menús. Máximo: mitad de `height`
+        readonly property int topLeftRadius: 0
+        readonly property int topRightRadius: 0
+        readonly property int bottomLeftRadius: 9
+        readonly property int bottomRightRadius: 9
         readonly property int borderWidth: 0     // borde de la isla (0 = sin borde)
         readonly property int canvasWidth: 600   // lienzo transparente de la ventana (mínimo)
         readonly property int canvasHeight: 500  // cabe la vista expandida más alta
@@ -96,7 +101,7 @@ Singleton {
     readonly property QtObject launcher: QtObject {
         readonly property int width: 560
         readonly property int padding: 12
-        readonly property int radius: 0          // esquinas del launcher (0 = recto)
+        readonly property int radius: 9          // esquinas del launcher (0 = recto)
         readonly property int borderWidth: 1     // borde del launcher (0 = sin borde)
         readonly property int maxResults: 8      // filas a la vista (lo demás, con scroll)
         readonly property int rowHeight: 40

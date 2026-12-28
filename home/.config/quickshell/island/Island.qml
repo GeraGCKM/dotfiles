@@ -26,16 +26,18 @@ PanelWindow {
 
     mask: Region { item: capsule }
 
-    // blur solo debajo de la cápsula; con esquinas redondeadas va 1 px hacia adentro
-    // para que no se asome por la orilla
-    readonly property int blurInset: capsule.radius > 0 ? 1 : 0
+    // blur solo debajo de la cápsula; sus esquinas redondeadas son 1 px más grandes para que no se asome
+    function blurCorner(r) { return r > 0 ? r + 1 : 0 }
     BlurRect { id: blurRect; box: capsule }
     BackgroundEffect.blurRegion: Region {
-        x: blurRect.value.x + root.blurInset
-        y: blurRect.value.y + root.blurInset
-        width: blurRect.value.width - root.blurInset * 2
-        height: blurRect.value.height - root.blurInset * 2
-        radius: Math.max(0, Math.round(capsule.radius) - root.blurInset)
+        x: blurRect.value.x
+        y: blurRect.value.y
+        width: blurRect.value.width
+        height: blurRect.value.height
+        topLeftRadius: root.blurCorner(Config.island.topLeftRadius)
+        topRightRadius: root.blurCorner(Config.island.topRightRadius)
+        bottomLeftRadius: root.blurCorner(Config.island.bottomLeftRadius)
+        bottomRightRadius: root.blurCorner(Config.island.bottomRightRadius)
     }
 
     // rectángulo de la cápsula en coordenadas de pantalla (para ClickCatcher)
@@ -295,7 +297,10 @@ PanelWindow {
         // ancho par y alto entero: la cápsula y su blur caen siempre en el mismo píxel
         width: Math.round(widthSpring.value / 2) * 2
         height: Math.round(heightSpring.value)
-        radius: Math.min(Config.island.radius, height / 2)
+        topLeftRadius: Config.island.topLeftRadius
+        topRightRadius: Config.island.topRightRadius
+        bottomLeftRadius: Config.island.bottomLeftRadius
+        bottomRightRadius: Config.island.bottomRightRadius
         color: Colors.background
         border.width: Config.island.borderWidth
         border.color: Colors.border
