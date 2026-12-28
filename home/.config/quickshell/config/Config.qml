@@ -102,7 +102,7 @@ Singleton {
         readonly property int width: 560
         readonly property int padding: 12
         readonly property int radius: 9          // esquinas del launcher (0 = recto)
-        readonly property int borderWidth: 1     // borde del launcher (0 = sin borde)
+        readonly property int borderWidth: 0     // borde del launcher (0 = sin borde)
         readonly property int maxResults: 8      // filas a la vista (lo demás, con scroll)
         readonly property int rowHeight: 40
         readonly property int iconSize: 28
