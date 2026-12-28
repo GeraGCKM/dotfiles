@@ -4,6 +4,8 @@
 # entorno puede traer NIRI_SOCKET o HYPRLAND_INSTANCE_SIGNATURE de una sesión anterior.
 case "${1:-}" in on|off) ;; *) echo "uso: monitors on|off" >&2; exit 2 ;; esac
 
+timeout 2 qs ipc call wallpaper "screens$1" >/dev/null 2>&1 &   # el fondo animado se pausa sin pantallas
+
 if pgrep -x Hyprland >/dev/null; then
     exec hyprctl --instance 0 dispatch "hl.dsp.dpms({ action = \"$1\" })"
 elif pgrep -x niri >/dev/null; then

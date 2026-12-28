@@ -75,6 +75,10 @@ blanco y negro.
 como videos (sin sonido). Si falta o falla, usa `awww`; de un video muestra un cuadro fijo. Después,
 matugen saca los colores de foot y el acento de la isla, una sola vez por fondo.
 
+Los fondos animados se pausan, y sueltan casi toda su memoria, mientras haya una ventana en pantalla
+completa o un juego abierto (`pauseApps` en `Config.qml`), con la sesión bloqueada, con las pantallas
+apagadas y al suspender.
+
 Las imágenes no son mías: el crédito es de sus autores (ver `wallpapers/README.md`).
 
 ## Estructura

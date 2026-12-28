@@ -3,6 +3,7 @@
 import Quickshell
 import qs.island
 import qs.launcher
+import qs.services
 import qs.session
 
 ShellRoot {
@@ -10,4 +11,5 @@ ShellRoot {
     ClickCatcher { island: island }
     Launcher {}
     IdleDim {}
+    WallpaperPause {}
 }
