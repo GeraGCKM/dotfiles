@@ -98,11 +98,37 @@ Singleton {
         readonly property int width: 560
         readonly property int padding: 12
         readonly property int radius: 0          // esquinas del launcher (0 = recto)
-        readonly property int borderWidth: 0     // borde del launcher (0 = sin borde)
-        readonly property int maxResults: 8
+        readonly property int borderWidth: 1     // borde del launcher (0 = sin borde)
+        readonly property int maxResults: 8      // filas a la vista (lo demás, con scroll)
         readonly property int rowHeight: 40
         readonly property int iconSize: 28
         readonly property real topRatio: 0.22    // la caja empieza a 22% de la altura
+        readonly property int suggestDelay: 500  // ms sin escribir antes de mostrar las apps más usadas
+
+        // profundidad
+        readonly property real dim: 0.18         // cuánto se oscurece el resto de la pantalla
+        readonly property real shadowOpacity: 0.4
+        readonly property int shadowBlur: 36
+        readonly property int shadowOffset: 8
+
+        // movimiento: resortes (más alto = más rápido); damping 1 = sin rebote
+        readonly property real enterSpeed: 28    // abrir y cerrar
+        readonly property real enterScale: 0.96  // tamaño con el que entra y sale
+        readonly property real heightSpeed: 28
+        readonly property real selectionSpeed: 34
+        readonly property real damping: 0.9
+        readonly property int shrinkDelay: 100   // ms de calma antes de achicarse
+        readonly property int rowDuration: 130   // ms: filas que cambian de lugar
+
+        // archivos, debajo de las apps. Solo lo visible; un enlace a otra carpeta no se recorre
+        // a menos que esté en la lista (como wallpapers). Las que no existan se ignoran.
+        readonly property var folders: ["~/Documents", "~/Downloads", "~/Pictures", "~/Pictures/wallpapers",
+                                        "~/Videos", "~/Projects"]
+        readonly property int maxApps: 5         // apps al escribir, para que se vean los archivos
+        readonly property int maxFiles: 8
+        readonly property int fileMinChars: 2    // letras para empezar a buscar archivos
+        readonly property int fileDelay: 40      // ms sin teclear antes de llamar a fd
+        readonly property int fileScan: 500      // coincidencias que se comparan para elegir las mejores
     }
 
     readonly property QtObject wallpapers: QtObject {

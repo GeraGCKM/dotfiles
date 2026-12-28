@@ -59,6 +59,12 @@ No toca el firewall, los kernels, el cargador de arranque, Secure Boot ni snappe
 | `Super+Shift+E` | Menú de sesión | Igual |
 | `Super+Shift+P` | Apagar los monitores | Igual |
 
+## Launcher
+
+Abre solo con la barra; tras medio segundo sin escribir (o con `↓`) muestra las apps más usadas. Al
+escribir salen primero las apps y debajo los archivos, buscados por nombre con `fd` en las carpetas de
+`folders` (`quickshell/config/Config.qml`), sin ocultos. `Enter` abre lo elegido.
+
 ## Wallpapers
 
 El selector de la isla tiene una pestaña por carpeta (se configuran en `quickshell/config/Config.qml`):

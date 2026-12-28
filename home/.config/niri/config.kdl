@@ -233,6 +233,14 @@ binds {
 
 spawn-at-startup "qs"
 
+// launcher: el blur muestra lo que hay detrás (ventanas incluidas), no solo el wallpaper
+layer-rule {
+    match namespace="^qs-launcher$"
+    background-effect {
+        xray false
+    }
+}
+
 // fondo del overview: el wallpaper con blur (lo pone `wall`; awww solo si skwd-paper falla)
 layer-rule {
     match namespace="^skwd-paper-backdrop$"

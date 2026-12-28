@@ -77,8 +77,8 @@ Singleton {
     }
 
     // ---------- lanzar ----------
-    // Cada app va en su propio scope de systemd (como el spawn de niri): así cerrar o
-    // reiniciar la isla nunca cierra las apps que abriste desde aquí.
+    // Cada app (o archivo) va en su propio scope de systemd (como el spawn de niri): así cerrar
+    // o reiniciar la isla nunca cierra lo que abriste desde aquí.
     function launch(e) {
         if (!e) return
         const c = Object.assign({}, usage.counts)
@@ -89,10 +89,13 @@ Singleton {
         const cmd = Array.from(e.command)
         if (cmd.length === 0) { e.execute(); return }
         const full = e.runInTerminal ? ["footclient", "-e"].concat(cmd) : cmd
+        runDetached(full, e.workingDirectory)
+    }
+    function runDetached(cmd, dir) {
         Quickshell.execDetached({
             command: ["systemd-run", "--user", "--scope", "--quiet", "--collect",
-                      "--slice=app.slice", "--"].concat(full),
-            workingDirectory: e.workingDirectory
+                      "--slice=app.slice", "--"].concat(cmd),
+            workingDirectory: dir
         })
     }
 }
