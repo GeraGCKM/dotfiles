@@ -16,7 +16,7 @@ Rectangle {
     SDDM.TextConstants { id: textConstants }
 
     // ---------- config (theme.conf) ----------
-    readonly property string fontFamily: config.font || "Mononoki Nerd Font"
+    readonly property string fontFamily: config.font || ""
     readonly property var locale: Qt.locale(config.locale || "es_MX")
     readonly property int radius: Number(config.radius || 0)
     readonly property int borderWidth: Number(config.borderWidth || 0)

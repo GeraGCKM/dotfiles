@@ -190,7 +190,7 @@ Singleton {
     }
 
     readonly property QtObject font: QtObject {
-        readonly property string family: "Mononoki Nerd Font"
+        readonly property string family: "monospace"   // se elige en fontconfig/fonts.conf
         readonly property int size: 12
         readonly property int weight: Font.Medium
     }
