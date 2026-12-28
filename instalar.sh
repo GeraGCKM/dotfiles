@@ -120,6 +120,11 @@ if [ ${#explicitos[@]} -gt 0 ]; then
 fi
 guardar_pendientes
 
+paso "Claude Code"
+# no viene de pacman: es el instalador oficial, en ~/.local/bin
+if [ -x "$HOME/.local/bin/claude" ] || command -v claude >/dev/null; then echo "Ya está."
+else curl -fsSL https://claude.ai/install.sh | bash || aviso "No se pudo instalar Claude Code."; fi
+
 paso "Enlazando configs (lo que estorbe se respalda)"
 # carpetas que NO se enlazan completas (otros programas escriben en ellas)
 mkdir -p ~/.config/systemd/user ~/.config/zed ~/.config/micro ~/.local/bin ~/.local/share/applications
@@ -214,6 +219,12 @@ paso "Tema del login"
 
 if [ "$renombrado" = 1 ] && ! git -C "$D" diff --quiet -- paquetes; then
     git -C "$D" commit -qm "paquetes: nombres corregidos al instalar" -- paquetes && echo "Listas corregidas guardadas en git."
+fi
+
+# ¿Quickshell se compiló con otra versión de Qt? (ver "Si Quickshell falla" en el README)
+qt=$(pacman -Q qt6-base 2>/dev/null | sed 's/^[^ ]* //; s/-.*//')
+if [ -n "$qt" ] && [ -x /usr/bin/quickshell ] && ! strings -a /usr/bin/quickshell | grep -xF -- "$qt" >/dev/null; then
+    aviso "Quickshell no se compiló con tu Qt ($qt). Si falla, sigue 'Si Quickshell falla' en el README."
 fi
 
 paso "Listo"

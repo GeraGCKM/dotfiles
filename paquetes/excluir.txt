@@ -125,3 +125,9 @@ wpa_supplicant
 xfsprogs
 xl2tpd
 bibata-cursor-theme-bin
+goverlay
+mangohud
+lib32-mangohud
+gamescope
+tealdeer
+fastfetch

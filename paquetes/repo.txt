@@ -13,15 +13,12 @@ dconf
 discord
 epic-games-launcher-bin
 eza
-fastfetch
 fd
 ffmpegthumbnailer
 foot
 fzf
-gamescope
 git
 github-cli
-goverlay
 grim
 gst-plugin-pipewire
 helium-browser-bin
@@ -32,10 +29,8 @@ hyprpolkitagent
 imagemagick
 jq
 krita
-lib32-mangohud
 lib32-vulkan-radeon
 libnotify
-mangohud
 matugen
 mesa-utils
 micro
@@ -66,7 +61,6 @@ slurp
 sof-firmware
 steam
 stow
-tealdeer
 ttf-ibmplex-mono-nerd
 ttf-jetbrains-mono-nerd
 ttf-lilex-nerd

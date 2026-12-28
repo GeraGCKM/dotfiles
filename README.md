@@ -53,16 +53,25 @@ No se suben archivos de más de 50 MB. El repo es público: no metas ahí fotos 
 - Un hook de pacman actualiza las listas al instalar o quitar paquetes, y un timer de systemd
   corre `dots guardar` una vez al día.
 
+## Si Quickshell falla
+
+El instalador pone la versión normal de los repos, **no** una versión propia. A veces Qt se
+actualiza antes que Quickshell; entonces sale el aviso "built against Qt X" y la isla puede fallar.
+Pasó en diciembre de 2026: Quickshell 0.3.2 venía compilado con Qt 6.12.0 y el sistema ya tenía 6.12.1.
+
+La solución fue recompilarlo contra el Qt instalado:
+
+```sh
+cd /tmp && git clone https://gitlab.archlinux.org/archlinux/packaging/packages/quickshell.git \
+  && cd quickshell && sed -i 's/^pkgrel=.*/pkgrel=1.2/' PKGBUILD \
+  && makepkg -sirc && cd ~ && rm -rf /tmp/quickshell
+```
+
+Es temporal: cuando los repos saquen una versión más nueva, `pacman -Syu` la reemplaza sola.
+
 ## Notas
 
 - Las configs son enlaces simbólicos: para editar un **archivo** enlazado con `sed -i`, usa
   `sed -i --follow-symlinks` (o edita en un editor normal).
-- Quickshell se recompiló localmente contra la versión de Qt del sistema. Si aparece el aviso
-  "built against Qt X", recompilarlo:
-  ```sh
-  cd /tmp && git clone https://gitlab.archlinux.org/archlinux/packaging/packages/quickshell.git \
-    && cd quickshell && sed -i 's/^pkgrel=.*/pkgrel=1.2/' PKGBUILD \
-    && makepkg -sirc && cd ~ && rm -rf /tmp/quickshell
-  ```
 - No incluye: cuentas, perfil del navegador ni llaves SSH.
 - No agregues conexiones SSH a la config de Zed: `dots` no la sube mientras las tenga.
