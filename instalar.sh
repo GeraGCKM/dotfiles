@@ -149,7 +149,8 @@ stow -R -d "$D" -t "$HOME" home || aviso "stow tuvo problemas: revisa arriba."
 paso "Apps predeterminadas"
 # ~/.config/mimeapps.list no va en el repo: las apps lo reescriben y romperían el enlace
 xdg-mime default helium.desktop application/pdf image/png image/jpeg image/webp image/gif \
-    image/avif image/bmp image/svg+xml || aviso "No se pudo poner Helium para PDF e imágenes."
+    image/avif image/bmp image/svg+xml x-scheme-handler/http x-scheme-handler/https text/html \
+    application/xhtml+xml || aviso "No se pudo poner Helium para PDF, imágenes y enlaces."
 xdg-mime default mpv.desktop video/mp4 video/webm video/x-matroska video/quicktime video/x-msvideo ||
     aviso "No se pudo poner mpv para los videos."
 
