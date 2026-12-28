@@ -161,6 +161,7 @@ PanelWindow {
     readonly property int rowH: Config.launcher.rowHeight
     readonly property int gap: 8
 
+    readonly property int maxHeight: pad * 2 + rowH + gap + Config.launcher.maxResults * rowH
     readonly property int visibleRows: Math.min(rows.length, Config.launcher.maxResults)
     // crece de inmediato; para achicarse espera a que dejes de teclear y lleguen los archivos,
     // así hace un solo movimiento en vez de encogerse y volver a crecer
@@ -193,7 +194,8 @@ PanelWindow {
         readonly property int insetY: Math.round(fullHeight * shrink)
 
         x: Math.round((parent.width - Config.launcher.width) / 2) + insetX
-        y: Math.round(parent.height * Config.launcher.topRatio) + insetY
+        // centrada cuando está abierta al máximo; con menos filas empieza en el mismo lugar y no se mueve
+        y: Math.max(0, Math.round((parent.height - root.maxHeight) / 2)) + insetY
         width: Config.launcher.width - insetX * 2
         height: fullHeight - insetY * 2
         radius: Config.launcher.radius

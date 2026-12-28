@@ -101,7 +101,6 @@ Singleton {
         readonly property int maxResults: 8      // filas a la vista (lo demás, con scroll)
         readonly property int rowHeight: 40
         readonly property int iconSize: 28
-        readonly property real topRatio: 0.22    // la caja empieza a 22% de la altura
         readonly property int suggestDelay: 500  // ms sin escribir antes de mostrar las apps más usadas
 
         // profundidad
