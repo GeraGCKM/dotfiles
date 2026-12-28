@@ -156,18 +156,13 @@ xdg-mime default mpv.desktop video/mp4 video/webm video/x-matroska video/quickti
     audio/mpeg audio/flac audio/ogg audio/x-vorbis+ogg audio/x-opus+ogg audio/mp4 audio/x-m4a audio/aac \
     audio/x-wav audio/vnd.wave || aviso "No se pudo poner mpv para videos y audio."
 
-paso "Aspecto de las apps y Nautilus"
+paso "Nautilus"
 ajustar=(gsettings set)
 [ -n "${WAYLAND_DISPLAY:-}" ] || ajustar=(dbus-run-session -- "${ajustar[@]}")
 while read -r esquema clave valor; do
     "${ajustar[@]}" "org.gnome.$esquema" "$clave" "$valor" </dev/null ||
         aviso "No se pudo ajustar $clave."
 done <<'EOF'
-desktop.interface color-scheme prefer-dark
-desktop.interface gtk-theme adw-gtk3-dark
-desktop.interface icon-theme Papirus-Dark
-desktop.interface cursor-theme Bibata-Modern-Classic
-desktop.interface cursor-size 20
 nautilus.preferences default-folder-viewer list-view
 nautilus.preferences thumbnail-limit 200
 nautilus.list-view use-tree-view true
@@ -194,7 +189,10 @@ mkdir -p "$HOME/Videos/wallpapers"   # los animados: fuera del repo (ver wallpap
 
 paso "Archivos del sistema"
 sudo cp -r "$D/system/etc/." /etc/
+# es_MX solo para la fecha del bloqueo (hyprlock.conf); el sistema sigue en su idioma
+sudo sed -i 's/^#\(es_MX\.UTF-8 UTF-8\)/\1/' /etc/locale.gen && sudo locale-gen || aviso "No se pudo generar es_MX."
 sudo install -d -o "$USER" -g "$(id -gn)" -m 755 /var/lib/sddm-isla
+# tema, iconos, cursor y fuentes de las apps
 cargar_gtk=(dconf load /org/gnome/desktop/interface/)
 [ -n "${WAYLAND_DISPLAY:-}" ] || cargar_gtk=(dbus-run-session -- "${cargar_gtk[@]}")   # desde la TTY no hay bus gráfico
 "${cargar_gtk[@]}" < "$D/system/gnome-interface.dconf" || aviso "No se cargaron los ajustes de GTK."
