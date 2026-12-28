@@ -152,8 +152,9 @@ paso "Apps predeterminadas"
 xdg-mime default helium.desktop application/pdf image/png image/jpeg image/webp image/gif \
     image/avif image/bmp image/svg+xml x-scheme-handler/http x-scheme-handler/https text/html \
     application/xhtml+xml || aviso "No se pudo poner Helium para PDF, imágenes y enlaces."
-xdg-mime default mpv.desktop video/mp4 video/webm video/x-matroska video/quicktime video/x-msvideo ||
-    aviso "No se pudo poner mpv para los videos."
+xdg-mime default mpv.desktop video/mp4 video/webm video/x-matroska video/quicktime video/x-msvideo \
+    audio/mpeg audio/flac audio/ogg audio/x-vorbis+ogg audio/x-opus+ogg audio/mp4 audio/x-m4a audio/aac \
+    audio/x-wav audio/vnd.wave || aviso "No se pudo poner mpv para videos y audio."
 
 paso "Aspecto de las apps y Nautilus"
 ajustar=(gsettings set)
