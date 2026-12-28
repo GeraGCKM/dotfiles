@@ -233,9 +233,9 @@ binds {
 
 spawn-at-startup "qs"
 
-// launcher: el blur muestra lo que hay detrás (ventanas incluidas), no solo el wallpaper
+// isla y launcher: el blur muestra lo que hay detrás (ventanas incluidas), no solo el wallpaper
 layer-rule {
-    match namespace="^qs-launcher$"
+    match namespace="^qs-(island|launcher)$"
     background-effect {
         xray false
     }

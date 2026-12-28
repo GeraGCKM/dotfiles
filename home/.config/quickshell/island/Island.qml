@@ -29,11 +29,12 @@ PanelWindow {
     // blur solo debajo de la cápsula; con esquinas redondeadas va 1 px hacia adentro
     // para que no se asome por la orilla
     readonly property int blurInset: capsule.radius > 0 ? 1 : 0
+    BlurRect { id: blurRect; box: capsule }
     BackgroundEffect.blurRegion: Region {
-        x: Math.round(capsule.x) + root.blurInset
-        y: Math.round(capsule.y) + root.blurInset
-        width: Math.round(capsule.width) - root.blurInset * 2
-        height: Math.round(capsule.height) - root.blurInset * 2
+        x: blurRect.value.x + root.blurInset
+        y: blurRect.value.y + root.blurInset
+        width: blurRect.value.width - root.blurInset * 2
+        height: blurRect.value.height - root.blurInset * 2
         radius: Math.max(0, Math.round(capsule.radius) - root.blurInset)
     }
 
